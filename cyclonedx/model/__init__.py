@@ -514,7 +514,8 @@ class ExternalReferenceType(str, Enum):
     POAM = 'poam'  # Only supported in >= 1.5
     QUALITY_METRICS = 'quality-metrics'  # Only supported in >= 1.5
     RELEASE_NOTES = 'release-notes'  # Only supported in >= 1.4
-    RFC_9166 = 'rfc-9116'  # Only supported in >= 1.6
+    RFC_9116 = 'rfc-9116'  # Only supported in >= 1.6
+    RFC_9166 = 'rfc-9116'  # deprecated alias of `RFC_9116` - kept for backward compatibility, see #1074
     RISK_ASSESSMENT = 'risk-assessment'  # Only supported in >= 1.5
     RUNTIME_ANALYSIS_REPORT = 'runtime-analysis-report'  # Only supported in >= 1.5
     SECURITY_CONTACT = 'security-contact'  # Only supported in >= 1.5
@@ -586,7 +587,7 @@ class _ExternalReferenceSerializationHelper(serializable.helpers.BaseHelper):
         ExternalReferenceType.SOURCE_DISTRIBUTION,
         ExternalReferenceType.ELECTRONIC_SIGNATURE,
         ExternalReferenceType.DIGITAL_SIGNATURE,
-        ExternalReferenceType.RFC_9166,
+        ExternalReferenceType.RFC_9116,
     }
     __CASES[SchemaVersion1Dot7] = __CASES[SchemaVersion1Dot6] | {
         ExternalReferenceType.CITATION,

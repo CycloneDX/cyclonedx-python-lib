@@ -272,6 +272,21 @@ class TestEnumExternalReferenceType(_EnumTestCase):
         ])
         super()._test_cases_render(bom, of, sv)
 
+    def test_rfc_9116_is_spelled_correctly(self) -> None:
+        self.assertEqual('rfc-9116', ExternalReferenceType.RFC_9116.value)
+        self.assertEqual('RFC_9116', ExternalReferenceType.RFC_9116.name)
+        self.assertIs(ExternalReferenceType.RFC_9116, ExternalReferenceType('rfc-9116'))
+
+    def test_rfc_9166_is_a_deprecated_alias(self) -> None:
+        # the member was misspelled in earlier versions - it stays available as an alias
+        self.assertIs(ExternalReferenceType.RFC_9116, ExternalReferenceType.RFC_9166)
+
+    def test_rfc_members_follow_upper_snake_case_naming(self) -> None:
+        # `_test_knows_value()` only proves a value is known, not that its member name is spelled right
+        for member in ExternalReferenceType:
+            if member.value.startswith('rfc-'):
+                self.assertEqual(member.value.upper().replace('-', '_'), member.name)
+
 
 @ddt
 class TestEnumHashAlgorithm(_EnumTestCase):
