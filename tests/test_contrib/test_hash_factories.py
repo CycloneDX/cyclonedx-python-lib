@@ -17,41 +17,49 @@
 
 from unittest import TestCase
 
+from ddt import ddt, named_data, unpack
+
 from cyclonedx.contrib.hash.factories import HashTypeFactory
 from cyclonedx.exception.model import UnknownHashTypeException
 from cyclonedx.model import HashAlgorithm
 
 
+@ddt
 class TestHashTypeFactoryCompositeStr(TestCase):
 
-    def test_known_prefixes(self) -> None:
-        factory = HashTypeFactory()
-        for composite, alg in (
-            ('md5:ABC', HashAlgorithm.MD5),
-            ('sha1:ABC', HashAlgorithm.SHA_1),
-            ('sha256:ABC', HashAlgorithm.SHA_256),
-            ('sha3-256:ABC', HashAlgorithm.SHA3_256),
-            ('blake2b256:ABC', HashAlgorithm.BLAKE2B_256),
-            ('blake3:ABC', HashAlgorithm.BLAKE3),
-        ):
-            with self.subTest(composite=composite):
-                hash_ = factory.from_composite_str(composite)
-                self.assertIs(alg, hash_.alg)
-                self.assertEqual('abc', hash_.content)
+    @named_data(
+        ('md5', 'md5:ABC', HashAlgorithm.MD5),
+        ('sha1', 'sha1:ABC', HashAlgorithm.SHA_1),
+        ('sha256', 'sha256:ABC', HashAlgorithm.SHA_256),
+        ('sha3-256', 'sha3-256:ABC', HashAlgorithm.SHA3_256),
+        ('blake2b256', 'blake2b256:ABC', HashAlgorithm.BLAKE2B_256),
+        ('blake3', 'blake3:ABC', HashAlgorithm.BLAKE3),
+    )
+    @unpack
+    def test_known_prefixes(self, composite: str, alg: HashAlgorithm) -> None:
+        hash_ = HashTypeFactory().from_composite_str(composite)
+        self.assertIs(alg, hash_.alg)
+        self.assertEqual('abc', hash_.content)
 
-    def test_unsupported_algorithm_raises_unknown_hash_type(self) -> None:
-        factory = HashTypeFactory()
-        for composite in (
-            'unknown:abc',
-            'blake2b_256:abc',
-            'sha224:abc',
-            'sha3_224:abc',
-        ):
-            with self.subTest(composite=composite), self.assertRaises(UnknownHashTypeException):
-                factory.from_composite_str(composite)
+    @named_data(
+        ('unknown', 'unknown:abc'),
+        ('blake2b_256', 'blake2b_256:abc'),
+        ('sha224', 'sha224:abc'),
+        ('sha3_224', 'sha3_224:abc'),
+    )
+    @unpack
+    def test_unsupported_algorithm_raises_unknown_hash_type(self, composite: str) -> None:
+        with self.assertRaises(UnknownHashTypeException):
+            HashTypeFactory().from_composite_str(composite)
 
-    def test_missing_separator_raises_unknown_hash_type(self) -> None:
-        factory = HashTypeFactory()
-        for composite in ('md5', 'sha256', 'sha3-256', 'blake3', ''):
-            with self.subTest(composite=composite), self.assertRaises(UnknownHashTypeException):
-                factory.from_composite_str(composite)
+    @named_data(
+        ('md5', 'md5'),
+        ('sha256', 'sha256'),
+        ('sha3-256', 'sha3-256'),
+        ('blake3', 'blake3'),
+        ('empty', ''),
+    )
+    @unpack
+    def test_missing_separator_raises_unknown_hash_type(self, composite: str) -> None:
+        with self.assertRaises(UnknownHashTypeException):
+            HashTypeFactory().from_composite_str(composite)
