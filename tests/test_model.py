@@ -281,9 +281,16 @@ class TestModelHashType(TestCase):
         self.assertIs(h.alg, e_alg)
         self.assertEqual(h.content, e_content)
 
-    def test_hash_type_from_composite_str_throws_on_unknown(self) -> None:
+    @named_data(
+        ('unknown', 'unknown:dc26cd71b80d6757139f38156a43c545'),
+        ('blake2b_256', 'blake2b_256:b7ce149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e'),
+        ('sha224', 'sha224:724673dee32fdfee47614cc790aefe049b461959e37cb8469c6937ff'),
+        ('sha3-224', 'sha3-224:724673dee32fdfee47614cc790aefe049b461959e37cb8469c6937ff'),
+        ('missing_colon', 'md5'),
+    )
+    def test_hash_type_from_composite_str_throws_on_unknown(self, composite: str) -> None:
         with self.assertRaises(UnknownHashTypeException):
-            HashType.from_composite_str('unknown:dc26cd71b80d6757139f38156a43c545')
+            HashType.from_composite_str(composite)
 
     def test_sort(self) -> None:
         # expected sort order: (alg, content)
