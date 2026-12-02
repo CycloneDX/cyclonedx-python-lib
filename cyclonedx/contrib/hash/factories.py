@@ -87,43 +87,28 @@ class HashTypeFactory:
         Returns:
             An instance of `HashType`.
         """
-        parts = composite_hash.split(':')
+        parts = composite_hash.split(':', maxsplit=1)
+        if len(parts) != 2:
+            raise UnknownHashTypeException(f'Unable to determine hash type from {composite_hash!r}')
 
         algorithm_prefix = parts[0].lower()
+        alg = None
         if algorithm_prefix == 'md5':
-            return HashType(
-                alg=HashAlgorithm.MD5,
-                content=parts[1].lower()
-            )
+            alg = HashAlgorithm.MD5
         elif algorithm_prefix[0:4] == 'sha3':
-            return HashType(
-                alg=getattr(HashAlgorithm, f'SHA3_{algorithm_prefix[5:]}'),
-                content=parts[1].lower()
-            )
+            alg = getattr(HashAlgorithm, f'SHA3_{algorithm_prefix[5:]}', None)
         elif algorithm_prefix == 'sha1':
-            return HashType(
-                alg=HashAlgorithm.SHA_1,
-                content=parts[1].lower()
-            )
+            alg = HashAlgorithm.SHA_1
         elif algorithm_prefix[0:3] == 'sha':
             # This is actually SHA2...
-            return HashType(
-                alg=getattr(HashAlgorithm, f'SHA_{algorithm_prefix[3:]}'),
-                content=parts[1].lower()
-            )
+            alg = getattr(HashAlgorithm, f'SHA_{algorithm_prefix[3:]}', None)
         elif algorithm_prefix[0:7] == 'blake2b':
-            return HashType(
-                alg=getattr(HashAlgorithm, f'BLAKE2B_{algorithm_prefix[7:]}'),
-                content=parts[1].lower()
-            )
+            alg = getattr(HashAlgorithm, f'BLAKE2B_{algorithm_prefix[7:]}', None)
         elif algorithm_prefix[0:6] == 'blake2':
-            return HashType(
-                alg=getattr(HashAlgorithm, f'BLAKE2B_{algorithm_prefix[6:]}'),
-                content=parts[1].lower()
-            )
+            alg = getattr(HashAlgorithm, f'BLAKE2B_{algorithm_prefix[6:]}', None)
         elif algorithm_prefix[0:6] == 'blake3':
-            return HashType(
-                alg=HashAlgorithm.BLAKE3,
-                content=parts[1].lower()
-            )
-        raise UnknownHashTypeException(f'Unable to determine hash type from {composite_hash!r}')
+            alg = HashAlgorithm.BLAKE3
+
+        if alg is None:
+            raise UnknownHashTypeException(f'Unable to determine hash type from {composite_hash!r}')
+        return HashType(alg=alg, content=parts[1].lower())
