@@ -2,6 +2,61 @@
 
 <!-- version list -->
 
+## v11.14.0 (2026-11-30)
+
+### Bug Fixes
+
+- `OrganizationalEntity` equality, hash and sorting consider `address`
+  ([#1079](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1079),
+  [`d1a6276`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/d1a6276094f0d8cdbb2d8998c822d16b873b5346))
+
+- Handle empty CVSS score tuples
+  ([#1087](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1087),
+  [`a8813a0`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/a8813a0d406d96f587926424e58d140bd168eb5d))
+
+- **contrib**: Raise `FileNotFoundError` from `ComponentBuilder.make_for_file()` for a missing file
+  ([#1081](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1081),
+  [`3bc82a5`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/3bc82a5d2ba596a1b533dc13ea148c966557cf4e))
+
+### Features
+
+- Add correctly spelled `ExternalReferenceType.RFC_9116`
+  ([#1082](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1082),
+  [`c4beb59`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/c4beb59b91883a0829d3b6f6c32ea60d67c36336))
+
+
+## v11.13.0 (2026-11-26)
+
+### Documentation
+
+- Explain model fixture and snapshot workflow
+  ([#1031](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1031),
+  [`020f539`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/020f539096df788f4679f3b85bb055942785983a))
+
+### Features
+
+- Add support for Component modelCard field
+  ([#914](https://github.com/CycloneDX/cyclonedx-python-lib/pull/914),
+  [`3d62bf6`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/3d62bf672340e5a0a3994b028e316033915ef53c))
+
+- Support CycloneDX 1.7.2 ([#1046](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1046),
+  [`2069316`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/20693167b87e77fcdcb20a1f4676877048d1df94))
+
+### Performance Improvements
+
+- Get_component_by_purl to use early exit generator
+  ([#1037](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1037),
+  [`206e593`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/206e59303e728f66964ca4c89d7fd175482dd76e))
+
+- Get_localised_vector with pre-compiled regex
+  ([#1038](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1038),
+  [`8aada45`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/8aada455018e11b1b71c1dd102448e98f71217b1))
+
+- Optimize get_all_nested_components with stack iteration
+  ([#1039](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1039),
+  [`7869f95`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/7869f95a25ba1582e9d4b4dde25c5e441a326b01))
+
+
 ## v11.12.0 (2026-08-13)
 
 ### Features
