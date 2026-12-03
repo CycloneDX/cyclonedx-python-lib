@@ -666,8 +666,10 @@ class Bom:
     @serializable.xml_sequence(90)
     def annotations(self) -> 'SortedSet[Annotation]':
         """
-        Comments, notes, explanations, or similar textual content which provides additional context
-        to the object(s) being annotated.
+        Comments made by people, organizations, or tools about any object with a bom-ref, such as
+        components, services, vulnerabilities, or the BOM itself. Unlike inventory information,
+        annotations may contain opinion or commentary from various stakeholders. Annotations may be
+        inline (with inventory) or externalized via BOM-Link, and may optionally be signed.
 
         Returns:
              Set of `Annotation`
