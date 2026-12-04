@@ -651,7 +651,7 @@ class TestJsfSignatureChain(TestCase):
 
 
 class TestJsfSignaturePolymorphism(TestCase):
-    """Tests for equality/ordering across the three JsfSignature subtypes via the shared base class."""
+    """Tests for equality/ordering across the three JsfSignature subtypes via the internal base class."""
 
     def test_different_subtypes_are_not_equal(self) -> None:
         simple = JsfSimpleSignature(algorithm=JsfAlgorithm.RS256, value='val')

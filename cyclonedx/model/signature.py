@@ -38,7 +38,7 @@ JSF (JSON Signature Format) signature-related classes.
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from enum import Enum
-from typing import Any, Optional, Union
+from typing import TYPE_CHECKING, Any, Optional, Union
 from urllib.parse import urlsplit as _urlsplit
 from xml.etree.ElementTree import Element as XmlElement  # nosec B405
 
@@ -283,26 +283,10 @@ class JsfPublicKey:
         return f'<JsfPublicKey kty={self.kty}>'
 
 
-class JsfSignature(ABC):
-    """
-    JSF (JSON Signature Format) signature object — abstract base class.
+class _JsfSignatureBase(ABC):
+    """  THIS CLASS IS NON-PUBLIC API
 
-    The JSF specification defines three mutually exclusive signature modes, each represented by
-    a separate concrete class:
-
-    - **Simple signature** (``signaturecore``): :class:`JsfSimpleSignature`: a single signature
-      with required ``algorithm`` and ``value``, plus optional ``key_id``, ``public_key``,
-      ``certificate_path``, and ``excludes``
-    - **Multiple signers** (``multisignature``): :class:`JsfSignatureSigners`: contains a
-      ``signers`` list of :class:`JsfSimpleSignature`
-    - **Signature chain** (``signaturechain``): :class:`JsfSignatureChain`: contains a
-      ``chain`` list of :class:`JsfSimpleSignature`
-
-    .. note::
-        JSON-only. There is no XSD/XML equivalent in any CycloneDX schema version.
-
-    .. note::
-        Introduced in CycloneDX v1.4
+    Shared base of the JSF signature modes. For typing, use :data:`JsfSignature`.
     """
 
     @abstractmethod
@@ -311,7 +295,7 @@ class JsfSignature(ABC):
 
     @classmethod
     @abstractmethod
-    def _from_dict(cls, d: dict[str, Any]) -> 'JsfSignature':
+    def _from_dict(cls, d: dict[str, Any]) -> '_JsfSignatureBase':
         ...  # pragma: no cover
 
     @abstractmethod
@@ -320,12 +304,12 @@ class JsfSignature(ABC):
         ...  # pragma: no cover
 
     def __eq__(self, other: object) -> bool:
-        if isinstance(other, JsfSignature):
+        if isinstance(other, _JsfSignatureBase):
             return self._comparable_tuple() == other._comparable_tuple()
         return False
 
     def __lt__(self, other: Any) -> bool:
-        if isinstance(other, JsfSignature):
+        if isinstance(other, _JsfSignatureBase):
             return self._comparable_tuple() < other._comparable_tuple()
         return NotImplemented
 
@@ -340,7 +324,7 @@ def _check_simple_signatures(name: str, signatures: Iterable['JsfSimpleSignature
     return signatures
 
 
-class JsfSimpleSignature(JsfSignature):
+class JsfSimpleSignature(_JsfSignatureBase):
     """
     JSF simple signature object: ``signaturecore`` mode.
 
@@ -459,7 +443,7 @@ class JsfSimpleSignature(JsfSignature):
         return f'<JsfSimpleSignature algorithm={self.algorithm!r}>'
 
 
-class JsfSignatureSigners(JsfSignature):
+class JsfSignatureSigners(_JsfSignatureBase):
     """
     Multiple-signers JSF signature: ``multisignature`` in the JSF schema.
 
@@ -494,7 +478,7 @@ class JsfSignatureSigners(JsfSignature):
         return f'<JsfSignatureSigners signers=[{len(self.signers)}]>'
 
 
-class JsfSignatureChain(JsfSignature):
+class JsfSignatureChain(_JsfSignatureBase):
     """
     Signature-chain JSF signature: ``signaturechain`` in the JSF schema.
 
@@ -527,6 +511,31 @@ class JsfSignatureChain(JsfSignature):
 
     def __repr__(self) -> str:
         return f'<JsfSignatureChain chain=[{len(self.chain)}]>'
+
+
+if TYPE_CHECKING:  # pragma: no cover
+    JsfSignature = Union[JsfSimpleSignature, JsfSignatureSigners, JsfSignatureChain]
+    """TypeAlias for a union of the JSF (JSON Signature Format) signature modes.
+
+    The JSF specification defines three mutually exclusive signature modes:
+
+    - **Simple signature** (``signaturecore``): :class:`JsfSimpleSignature`: a single signature
+      with required ``algorithm`` and ``value``, plus optional ``key_id``, ``public_key``,
+      ``certificate_path``, and ``excludes``
+    - **Multiple signers** (``multisignature``): :class:`JsfSignatureSigners`: contains a
+      ``signers`` list of :class:`JsfSimpleSignature`
+    - **Signature chain** (``signaturechain``): :class:`JsfSignatureChain`: contains a
+      ``chain`` list of :class:`JsfSimpleSignature`
+
+    .. note::
+        JSON-only. There is no XSD/XML equivalent in any CycloneDX schema version.
+
+    .. note::
+        Introduced in CycloneDX v1.4
+    """
+else:
+    # py-serializable can't parse an `Optional[Union[...]]` property type; same workaround as `LicenseRepository`
+    JsfSignature = _JsfSignatureBase
 
 
 class _JsfSignatureSerializationHelper(serializable.helpers.BaseHelper):
