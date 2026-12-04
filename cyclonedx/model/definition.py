@@ -17,7 +17,9 @@
 
 import re
 from collections.abc import Iterable
+from json import loads as json_loads
 from typing import TYPE_CHECKING, Any, Optional, Union
+from xml.etree.ElementTree import Element  # nosec B405
 
 import py_serializable as serializable
 from sortedcontainers import SortedSet
@@ -26,8 +28,10 @@ from .._internal.bom_ref import bom_ref_from_str as _bom_ref_from_str
 from .._internal.compare import ComparableTuple as _ComparableTuple
 from ..exception.model import InvalidCreIdException
 from ..exception.serialization import SerializationOfUnexpectedValueException
+from ..schema.schema import SchemaVersion1Dot7
 from . import ExternalReference, Property
 from .bom_ref import BomRef
+from .patent import PatentOrFamily, _PatentsRepositorySerializationHelper
 
 if TYPE_CHECKING:  # pragma: no cover
     from typing import TypeVar
@@ -598,9 +602,11 @@ class Definitions:
 
     def __init__(
         self, *,
-        standards: Optional[Iterable[Standard]] = None
+        standards: Optional[Iterable[Standard]] = None,
+        patents: Optional[Iterable[PatentOrFamily]] = None,
     ) -> None:
         self.standards = standards or ()
+        self.patents = patents or ()
 
     @property
     @serializable.xml_array(serializable.XmlArraySerializationType.NESTED, 'standard')
@@ -616,12 +622,35 @@ class Definitions:
     def standards(self, standards: Iterable[Standard]) -> None:
         self._standards = SortedSet(standards)
 
+    @property
+    @serializable.view(SchemaVersion1Dot7)
+    @serializable.type_mapping(_PatentsRepositorySerializationHelper)
+    @serializable.xml_sequence(2)
+    def patents(self) -> 'SortedSet[PatentOrFamily]':
+        """
+        The list of patents and patent families.
+
+        .. note::
+            Introduced in CycloneDX v1.7
+
+        Returns:
+            A SortedSet of :class:`cyclonedx.model.patent.Patent` and :class:`cyclonedx.model.patent.PatentFamily`
+        """
+        return self._patents
+
+    @patents.setter
+    def patents(self, patents: Iterable[PatentOrFamily]) -> None:
+        self._patents = SortedSet(patents)
+
     def __bool__(self) -> bool:
-        return len(self._standards) > 0
+        return len(self._standards) > 0 or len(self._patents) > 0
 
     def __comparable_tuple(self) -> _ComparableTuple:
         # all properties are optional - so need to apply all, in hope that one is unique
-        return _ComparableTuple(self._standards)
+        return _ComparableTuple((
+            _ComparableTuple(self._standards),
+            _ComparableTuple(self._patents),
+        ))
 
     def __eq__(self, other: object) -> bool:
         if isinstance(other, Definitions):
@@ -637,4 +666,39 @@ class Definitions:
         return hash(self.__comparable_tuple())
 
     def __repr__(self) -> str:
-        return f'<Definitions standards={self.standards!r} >'
+        return f'<Definitions standards={self.standards!r}, patents={self.patents!r} >'
+
+
+class _DefinitionsSerializationHelper(serializable.helpers.BaseHelper):
+    """THIS CLASS IS NON-PUBLIC API
+
+    Some parts of :class:`Definitions` are available in later schema versions only.
+    This helper makes sure, that no empty `definitions` are rendered, if none of its parts is available in a view.
+    """
+
+    @classmethod
+    def json_normalize(cls, o: Definitions, *,
+                       view: Optional[type[serializable.ViewType]],
+                       **__: Any) -> Optional[dict[str, Any]]:
+        data: dict[str, Any] = json_loads(o.as_json(view_=view))  # type:ignore[attr-defined]
+        return data or None
+
+    @classmethod
+    def json_denormalize(cls, o: dict[str, Any], **__: Any) -> Definitions:
+        return Definitions.from_json(o)  # type:ignore[attr-defined,no-any-return]
+
+    @classmethod
+    def xml_normalize(cls, o: Definitions, *,
+                      element_name: str,
+                      view: Optional[type[serializable.ViewType]],
+                      xmlns: Optional[str],
+                      **__: Any) -> Optional[Element]:
+        elem: Element = o.as_xml(  # type:ignore[attr-defined]
+            view_=view, as_string=False, element_name=element_name, xmlns=xmlns)
+        return elem if len(elem) > 0 else None
+
+    @classmethod
+    def xml_denormalize(cls, o: Element, *,
+                        default_ns: Optional[str],
+                        **__: Any) -> Definitions:
+        return Definitions.from_xml(o, default_ns)  # type:ignore[attr-defined,no-any-return]

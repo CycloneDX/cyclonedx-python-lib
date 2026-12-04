@@ -18,7 +18,7 @@
 import base64
 import sys
 from collections.abc import Iterable
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from inspect import getmembers, isfunction
 from typing import Any, Optional
@@ -125,6 +125,14 @@ from cyclonedx.model.model_card import (
     ModelParameters,
     PerformanceMetric,
     QuantitativeAnalysis,
+)
+from cyclonedx.model.patent import (
+    Patent,
+    PatentAssertion,
+    PatentAssertionType,
+    PatentFamily,
+    PatentLegalStatus,
+    PriorityApplication,
 )
 from cyclonedx.model.release_note import ReleaseNotes
 from cyclonedx.model.service import Service
@@ -1706,6 +1714,113 @@ def get_bom_with_definitions_and_detailed_standards() -> Bom:
                 external_references=[get_external_reference_2()],
             )
         ]))
+
+
+def get_bom_with_patents() -> Bom:
+    """
+    Returns a BOM with patents, patent families and patent assertions on components and services.
+    Patent information is available since CycloneDX 1.7.
+    """
+    patent1 = Patent(
+        bom_ref='patent-1',
+        patent_number='US11000001B2',
+        application_number='US16000001',
+        jurisdiction='US',
+        priority_application=PriorityApplication(
+            application_number='US62000001',
+            jurisdiction='US',
+            filing_date=date(2018, 3, 1),
+        ),
+        publication_number='US20190000001A1',
+        title='Method for describing software bills of materials',
+        abstract='A method for describing software components and their relationships.',
+        filing_date=date(2019, 2, 28),
+        grant_date=date(2021, 5, 11),
+        patent_expiration_date=date(2039, 2, 28),
+        patent_legal_status=PatentLegalStatus.IN_FORCE,
+        patent_assignees=[get_org_entity_1(), get_org_contact_2()],
+        external_references=[get_external_reference_1()],
+    )
+    patent2 = Patent(
+        bom_ref='patent-2',
+        patent_number='EP3000001',
+        jurisdiction='EP',
+        patent_legal_status=PatentLegalStatus.PENDING,
+    )
+    family = PatentFamily(
+        bom_ref='patent-family-1',
+        family_id='FAM-0001',
+        priority_application=PriorityApplication(
+            application_number='US62000001',
+            jurisdiction='US',
+            filing_date=date(2018, 3, 1),
+        ),
+        members=[patent1.bom_ref, patent2.bom_ref],
+        external_references=[get_external_reference_2()],
+    )
+    return _make_bom(
+        definitions=Definitions(
+            standards=[Standard(
+                bom_ref='some-standard', name='Some Standard', version='1.2.3',
+                description='Some description', owner='Some Owner',
+            )],
+            patents=[family, patent2, patent1],
+        ),
+        components=[
+            Component(
+                name='patented-component', type=ComponentType.LIBRARY, bom_ref='patented-component',
+                patent_assertions=[
+                    PatentAssertion(
+                        bom_ref='patent-assertion-1',
+                        assertion_type=PatentAssertionType.OWNERSHIP,
+                        patent_refs=[patent1.bom_ref, family.bom_ref],
+                        asserter=OrganizationalEntity(
+                            bom_ref='org-patent-owner', name='Patent Owner Inc.',
+                            urls=[XsUri('https://patent-owner.example')],
+                        ),
+                        notes='Owned by the manufacturer.',
+                    ),
+                    PatentAssertion(
+                        assertion_type=PatentAssertionType.LICENSE,
+                        patent_refs=[patent2.bom_ref],
+                        asserter=get_org_contact_2(),
+                    ),
+                ],
+            ),
+        ],
+        services=[
+            Service(
+                name='patented-service', bom_ref='patented-service',
+                patent_assertions=[
+                    PatentAssertion(
+                        assertion_type=PatentAssertionType.NON_ASSERTION,
+                        asserter=BomRef('org-patent-owner'),
+                    ),
+                ],
+            ),
+        ],
+        dependencies=[
+            Dependency(ref=BomRef('patented-component')),
+            Dependency(ref=BomRef('patented-service')),
+        ],
+    )
+
+
+def get_bom_with_definitions_patents_only() -> Bom:
+    """
+    Returns a BOM with definitions that hold patents only.
+    Prior to CycloneDX 1.7, no `definitions` must be rendered at all.
+    """
+    return _make_bom(
+        definitions=Definitions(patents=[
+            Patent(
+                bom_ref='patent-1',
+                patent_number='US11000001B2',
+                jurisdiction='US',
+                patent_legal_status=PatentLegalStatus.GRANTED,
+            ),
+        ]),
+    )
 
 
 def get_bom_for_issue540_duplicate_components() -> Bom:

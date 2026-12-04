@@ -1,0 +1,176 @@
+{
+  "components": [
+    {
+      "bom-ref": "patented-component",
+      "name": "patented-component",
+      "patentAssertions": [
+        {
+          "asserter": {
+            "email": "someone@somewhere.tld",
+            "name": "A N Other",
+            "phone": "+44 (0)1234 567890"
+          },
+          "assertionType": "license",
+          "patentRefs": [
+            "patent-2"
+          ]
+        },
+        {
+          "asserter": {
+            "bom-ref": "org-patent-owner",
+            "name": "Patent Owner Inc.",
+            "url": [
+              "https://patent-owner.example"
+            ]
+          },
+          "assertionType": "ownership",
+          "bom-ref": "patent-assertion-1",
+          "notes": "Owned by the manufacturer.",
+          "patentRefs": [
+            "patent-1",
+            "patent-family-1"
+          ]
+        }
+      ],
+      "type": "library"
+    }
+  ],
+  "definitions": {
+    "patents": [
+      {
+        "bom-ref": "patent-2",
+        "jurisdiction": "EP",
+        "patentLegalStatus": "pending",
+        "patentNumber": "EP3000001"
+      },
+      {
+        "abstract": "A method for describing software components and their relationships.",
+        "applicationNumber": "US16000001",
+        "bom-ref": "patent-1",
+        "externalReferences": [
+          {
+            "comment": "No comment",
+            "hashes": [
+              {
+                "alg": "SHA-256",
+                "content": "806143ae5bfb6a3c6e736a764057db0e6a0e05e338b5630894a5f779cabb4f9b"
+              }
+            ],
+            "type": "distribution",
+            "url": "https://cyclonedx.org"
+          }
+        ],
+        "filingDate": "2019-02-28",
+        "grantDate": "2021-05-11",
+        "jurisdiction": "US",
+        "patentAssignee": [
+          {
+            "address": {
+              "country": "GB",
+              "locality": "Cheshire",
+              "region": "England",
+              "streetAddress": "100 Main Street"
+            },
+            "contact": [
+              {
+                "email": "someone@somewhere.tld",
+                "name": "A N Other",
+                "phone": "+44 (0)1234 567890"
+              },
+              {
+                "email": "paul.horton@owasp.org",
+                "name": "Paul Horton"
+              }
+            ],
+            "name": "CycloneDX",
+            "url": [
+              "https://cyclonedx.org",
+              "https://cyclonedx.org/docs"
+            ]
+          },
+          {
+            "email": "someone@somewhere.tld",
+            "name": "A N Other",
+            "phone": "+44 (0)1234 567890"
+          }
+        ],
+        "patentExpirationDate": "2039-02-28",
+        "patentLegalStatus": "in-force",
+        "patentNumber": "US11000001B2",
+        "priorityApplication": {
+          "applicationNumber": "US62000001",
+          "filingDate": "2018-03-01",
+          "jurisdiction": "US"
+        },
+        "publicationNumber": "US20190000001A1",
+        "title": "Method for describing software bills of materials"
+      },
+      {
+        "bom-ref": "patent-family-1",
+        "externalReferences": [
+          {
+            "type": "website",
+            "url": "https://cyclonedx.org"
+          }
+        ],
+        "familyId": "FAM-0001",
+        "members": [
+          "patent-1",
+          "patent-2"
+        ],
+        "priorityApplication": {
+          "applicationNumber": "US62000001",
+          "filingDate": "2018-03-01",
+          "jurisdiction": "US"
+        }
+      }
+    ],
+    "standards": [
+      {
+        "bom-ref": "some-standard",
+        "description": "Some description",
+        "name": "Some Standard",
+        "owner": "Some Owner",
+        "version": "1.2.3"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "ref": "patented-component"
+    },
+    {
+      "ref": "patented-service"
+    }
+  ],
+  "metadata": {
+    "timestamp": "2023-01-07T13:44:32.312678+00:00"
+  },
+  "properties": [
+    {
+      "name": "key1",
+      "value": "val1"
+    },
+    {
+      "name": "key2",
+      "value": "val2"
+    }
+  ],
+  "serialNumber": "urn:uuid:1441d33a-e0fc-45b5-af3b-61ee52a88bac",
+  "services": [
+    {
+      "bom-ref": "patented-service",
+      "name": "patented-service",
+      "patentAssertions": [
+        {
+          "asserter": "org-patent-owner",
+          "assertionType": "non-assertion"
+        }
+      ]
+    }
+  ],
+  "version": 1,
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7"
+}
