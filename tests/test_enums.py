@@ -43,6 +43,7 @@ from cyclonedx.model.crypto import (
     ProtocolProperties,
     RelatedCryptoMaterialProperties,
 )
+from cyclonedx.model.definition import Definitions
 from cyclonedx.model.issue import IssueType
 from cyclonedx.model.license import DisjunctiveLicense
 from cyclonedx.model.lifecycle import LifecyclePhase, PredefinedLifecycle
@@ -57,6 +58,7 @@ from cyclonedx.model.model_card import (
     ModelCard,
     ModelParameters,
 )
+from cyclonedx.model.patent import Patent, PatentAssertion
 from cyclonedx.model.service import DataClassification, Service
 from cyclonedx.model.vulnerability import (
     BomTarget,
@@ -124,6 +126,10 @@ from cyclonedx.model.model_card import (  # isort:skip
     EnergyMeasureUnit,
     EnergySource,
     MachineLearningApproach,
+)
+from cyclonedx.model.patent import (  # isort:skip
+    PatentAssertionType,
+    PatentLegalStatus,
 )
 
 # endregion SUT
@@ -1194,6 +1200,46 @@ class TestEnumCo2MeasureUnit(_EnumTestCase):
                     )
                 ) for cmu in Co2MeasureUnit
             ])
+        super()._test_cases_render(bom, of, sv)
+
+
+@ddt
+class TestEnumPatentLegalStatus(_EnumTestCase):
+
+    @idata(set(chain(
+        dp_cases_from_xml_schemas(f"./{SCHEMA_NS}simpleType[@name='patentLegalStatusEnum']"),
+        dp_cases_from_json_schemas('definitions', 'patent', 'properties', 'patentLegalStatus'),
+    )))
+    def test_knows_value(self, value: str) -> None:
+        super()._test_knows_value(PatentLegalStatus, value)
+
+    @named_data(*(d for d in NAMED_OF_SV if d[2] >= SchemaVersion.V1_7))
+    def test_cases_render_valid(self, of: OutputFormat, sv: SchemaVersion, *_: Any, **__: Any) -> None:
+        bom = _make_bom(definitions=Definitions(patents=(
+            Patent(bom_ref=f'dummy-PLS:{pls.name}', patent_number=f'US{i:07d}', jurisdiction='US',
+                   patent_legal_status=pls)
+            for i, pls in enumerate(PatentLegalStatus)
+        )))
+        super()._test_cases_render(bom, of, sv)
+
+
+@ddt
+class TestEnumPatentAssertionType(_EnumTestCase):
+
+    @idata(set(chain(
+        dp_cases_from_xml_schemas(f"./{SCHEMA_NS}simpleType[@name='patentAssertionTypeEnum']"),
+        dp_cases_from_json_schemas('definitions', 'patentAssertions', 'items', 'properties', 'assertionType'),
+    )))
+    def test_knows_value(self, value: str) -> None:
+        super()._test_knows_value(PatentAssertionType, value)
+
+    @named_data(*(d for d in NAMED_OF_SV if d[2] >= SchemaVersion.V1_7))
+    def test_cases_render_valid(self, of: OutputFormat, sv: SchemaVersion, *_: Any, **__: Any) -> None:
+        bom = _make_bom(components=[Component(name='dummy', bom_ref='dummy', patent_assertions=(
+            PatentAssertion(assertion_type=pat,
+                            asserter=OrganizationalEntity(name='test-org', urls=[XsUri('https://example.com')]))
+            for pat in PatentAssertionType
+        ))])
         super()._test_cases_render(bom, of, sv)
 
 

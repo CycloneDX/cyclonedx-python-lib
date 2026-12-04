@@ -1,0 +1,79 @@
+<?xml version="1.0" ?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.7" serialNumber="urn:uuid:1441d33a-e0fc-45b5-af3b-61ee52a88bac" version="1">
+  <metadata>
+    <timestamp>2023-01-07T13:44:32.312678+00:00</timestamp>
+  </metadata>
+  <properties>
+    <property name="key1">val1</property>
+    <property name="key2">val2</property>
+  </properties>
+  <definitions>
+    <patents>
+      <patent bom-ref="dummy-PLS:PENDING">
+        <patentNumber>US0000000</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>pending</patentLegalStatus>
+      </patent>
+      <patent bom-ref="dummy-PLS:GRANTED">
+        <patentNumber>US0000001</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>granted</patentLegalStatus>
+      </patent>
+      <patent bom-ref="dummy-PLS:REVOKED">
+        <patentNumber>US0000002</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>revoked</patentLegalStatus>
+      </patent>
+      <patent bom-ref="dummy-PLS:EXPIRED">
+        <patentNumber>US0000003</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>expired</patentLegalStatus>
+      </patent>
+      <patent bom-ref="dummy-PLS:LAPSED">
+        <patentNumber>US0000004</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>lapsed</patentLegalStatus>
+      </patent>
+      <patent bom-ref="dummy-PLS:WITHDRAWN">
+        <patentNumber>US0000005</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>withdrawn</patentLegalStatus>
+      </patent>
+      <patent bom-ref="dummy-PLS:ABANDONED">
+        <patentNumber>US0000006</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>abandoned</patentLegalStatus>
+      </patent>
+      <patent bom-ref="dummy-PLS:SUSPENDED">
+        <patentNumber>US0000007</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>suspended</patentLegalStatus>
+      </patent>
+      <patent bom-ref="dummy-PLS:REINSTATED">
+        <patentNumber>US0000008</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>reinstated</patentLegalStatus>
+      </patent>
+      <patent bom-ref="dummy-PLS:OPPOSED">
+        <patentNumber>US0000009</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>opposed</patentLegalStatus>
+      </patent>
+      <patent bom-ref="dummy-PLS:TERMINATED">
+        <patentNumber>US0000010</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>terminated</patentLegalStatus>
+      </patent>
+      <patent bom-ref="dummy-PLS:INVALIDATED">
+        <patentNumber>US0000011</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>invalidated</patentLegalStatus>
+      </patent>
+      <patent bom-ref="dummy-PLS:IN_FORCE">
+        <patentNumber>US0000012</patentNumber>
+        <jurisdiction>US</jurisdiction>
+        <patentLegalStatus>in-force</patentLegalStatus>
+      </patent>
+    </patents>
+  </definitions>
+</bom>

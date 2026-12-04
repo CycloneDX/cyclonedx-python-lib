@@ -1,0 +1,106 @@
+{
+  "components": [
+    {
+      "bom-ref": "dummy",
+      "name": "dummy",
+      "patentAssertions": [
+        {
+          "asserter": {
+            "name": "test-org",
+            "url": [
+              "https://example.com"
+            ]
+          },
+          "assertionType": "exclusive-rights"
+        },
+        {
+          "asserter": {
+            "name": "test-org",
+            "url": [
+              "https://example.com"
+            ]
+          },
+          "assertionType": "license"
+        },
+        {
+          "asserter": {
+            "name": "test-org",
+            "url": [
+              "https://example.com"
+            ]
+          },
+          "assertionType": "non-assertion"
+        },
+        {
+          "asserter": {
+            "name": "test-org",
+            "url": [
+              "https://example.com"
+            ]
+          },
+          "assertionType": "ownership"
+        },
+        {
+          "asserter": {
+            "name": "test-org",
+            "url": [
+              "https://example.com"
+            ]
+          },
+          "assertionType": "prior-art"
+        },
+        {
+          "asserter": {
+            "name": "test-org",
+            "url": [
+              "https://example.com"
+            ]
+          },
+          "assertionType": "research-or-evaluation"
+        },
+        {
+          "asserter": {
+            "name": "test-org",
+            "url": [
+              "https://example.com"
+            ]
+          },
+          "assertionType": "standards-inclusion"
+        },
+        {
+          "asserter": {
+            "name": "test-org",
+            "url": [
+              "https://example.com"
+            ]
+          },
+          "assertionType": "third-party-claim"
+        }
+      ],
+      "type": "library"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "dummy"
+    }
+  ],
+  "metadata": {
+    "timestamp": "2023-01-07T13:44:32.312678+00:00"
+  },
+  "properties": [
+    {
+      "name": "key1",
+      "value": "val1"
+    },
+    {
+      "name": "key2",
+      "value": "val2"
+    }
+  ],
+  "serialNumber": "urn:uuid:1441d33a-e0fc-45b5-af3b-61ee52a88bac",
+  "version": 1,
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7"
+}

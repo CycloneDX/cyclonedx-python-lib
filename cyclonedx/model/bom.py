@@ -46,7 +46,7 @@ from . import _BOM_LINK_PREFIX, ExternalReference, Property
 from .bom_ref import BomRef
 from .component import Component
 from .contact import OrganizationalContact, OrganizationalEntity
-from .definition import Definitions
+from .definition import Definitions, _DefinitionsSerializationHelper
 from .dependency import Dependable, Dependency
 from .license import License, LicenseExpression, LicenseRepository, _LicenseRepositorySerializationHelper
 from .lifecycle import Lifecycle, LifecycleRepository, _LifecycleRepositoryHelper
@@ -680,6 +680,7 @@ class Bom:
     @property
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
+    @serializable.type_mapping(_DefinitionsSerializationHelper)
     @serializable.xml_sequence(110)
     def definitions(self) -> Optional[Definitions]:
         """
@@ -688,7 +689,7 @@ class Bom:
         Returns:
             `Definitions`
         """
-        return self._definitions if len(self._definitions.standards) > 0 else None
+        return self._definitions if self._definitions else None
 
     @definitions.setter
     def definitions(self, definitions: Definitions) -> None:

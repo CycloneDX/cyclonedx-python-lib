@@ -1,0 +1,150 @@
+<?xml version="1.0" ?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.7" serialNumber="urn:uuid:1441d33a-e0fc-45b5-af3b-61ee52a88bac" version="1">
+  <metadata>
+    <timestamp>2023-01-07T13:44:32.312678+00:00</timestamp>
+  </metadata>
+  <components>
+    <component type="library" bom-ref="patented-component">
+      <name>patented-component</name>
+      <patentAssertions>
+        <patentAssertion>
+          <assertionType>license</assertionType>
+          <patentRefs>
+            <bom-ref>patent-2</bom-ref>
+          </patentRefs>
+          <asserter>
+            <contact>
+              <name>A N Other</name>
+              <email>someone@somewhere.tld</email>
+              <phone>+44 (0)1234 567890</phone>
+            </contact>
+          </asserter>
+        </patentAssertion>
+        <patentAssertion bom-ref="patent-assertion-1">
+          <assertionType>ownership</assertionType>
+          <patentRefs>
+            <bom-ref>patent-1</bom-ref>
+            <bom-ref>patent-family-1</bom-ref>
+          </patentRefs>
+          <asserter>
+            <organization bom-ref="org-patent-owner">
+              <name>Patent Owner Inc.</name>
+              <url>https://patent-owner.example</url>
+            </organization>
+          </asserter>
+          <notes>Owned by the manufacturer.</notes>
+        </patentAssertion>
+      </patentAssertions>
+    </component>
+  </components>
+  <services>
+    <service bom-ref="patented-service">
+      <name>patented-service</name>
+      <patentAssertions>
+        <patentAssertion>
+          <assertionType>non-assertion</assertionType>
+          <asserter>
+            <ref>org-patent-owner</ref>
+          </asserter>
+        </patentAssertion>
+      </patentAssertions>
+    </service>
+  </services>
+  <dependencies>
+    <dependency ref="patented-component"/>
+    <dependency ref="patented-service"/>
+  </dependencies>
+  <properties>
+    <property name="key1">val1</property>
+    <property name="key2">val2</property>
+  </properties>
+  <definitions>
+    <standards>
+      <standard bom-ref="some-standard">
+        <name>Some Standard</name>
+        <version>1.2.3</version>
+        <description>Some description</description>
+        <owner>Some Owner</owner>
+      </standard>
+    </standards>
+    <patents>
+      <patent bom-ref="patent-2">
+        <patentNumber>EP3000001</patentNumber>
+        <jurisdiction>EP</jurisdiction>
+        <patentLegalStatus>pending</patentLegalStatus>
+      </patent>
+      <patent bom-ref="patent-1">
+        <patentNumber>US11000001B2</patentNumber>
+        <applicationNumber>US16000001</applicationNumber>
+        <jurisdiction>US</jurisdiction>
+        <priorityApplication>
+          <applicationNumber>US62000001</applicationNumber>
+          <jurisdiction>US</jurisdiction>
+          <filingDate>2018-03-01</filingDate>
+        </priorityApplication>
+        <publicationNumber>US20190000001A1</publicationNumber>
+        <title>Method for describing software bills of materials</title>
+        <abstract>A method for describing software components and their relationships.</abstract>
+        <filingDate>2019-02-28</filingDate>
+        <grantDate>2021-05-11</grantDate>
+        <patentExpirationDate>2039-02-28</patentExpirationDate>
+        <patentLegalStatus>in-force</patentLegalStatus>
+        <patentAssignee>
+          <organization>
+            <name>CycloneDX</name>
+            <address>
+              <country>GB</country>
+              <region>England</region>
+              <locality>Cheshire</locality>
+              <streetAddress>100 Main Street</streetAddress>
+            </address>
+            <url>https://cyclonedx.org</url>
+            <url>https://cyclonedx.org/docs</url>
+            <contact>
+              <name>A N Other</name>
+              <email>someone@somewhere.tld</email>
+              <phone>+44 (0)1234 567890</phone>
+            </contact>
+            <contact>
+              <name>Paul Horton</name>
+              <email>paul.horton@owasp.org</email>
+            </contact>
+          </organization>
+        </patentAssignee>
+        <patentAssignee>
+          <individual>
+            <name>A N Other</name>
+            <email>someone@somewhere.tld</email>
+            <phone>+44 (0)1234 567890</phone>
+          </individual>
+        </patentAssignee>
+        <externalReferences>
+          <reference type="distribution">
+            <url>https://cyclonedx.org</url>
+            <comment>No comment</comment>
+            <hashes>
+              <hash alg="SHA-256">806143ae5bfb6a3c6e736a764057db0e6a0e05e338b5630894a5f779cabb4f9b</hash>
+            </hashes>
+          </reference>
+        </externalReferences>
+      </patent>
+      <patentFamily bom-ref="patent-family-1">
+        <familyId>FAM-0001</familyId>
+        <priorityApplication>
+          <applicationNumber>US62000001</applicationNumber>
+          <jurisdiction>US</jurisdiction>
+          <filingDate>2018-03-01</filingDate>
+        </priorityApplication>
+        <members>
+          <ref>patent-1</ref>
+          <ref>patent-2</ref>
+        </members>
+        <externalReferences>
+          <reference type="website">
+            <url>https://cyclonedx.org</url>
+          </reference>
+        </externalReferences>
+      </patentFamily>
+    </patents>
+  </definitions>
+</bom>

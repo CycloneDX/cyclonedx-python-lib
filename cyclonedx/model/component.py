@@ -70,6 +70,7 @@ from .dependency import Dependable
 from .issue import IssueType
 from .license import License, LicenseRepository, _LicenseRepositorySerializationHelper
 from .model_card import ModelCard
+from .patent import PatentAssertion
 from .release_note import ReleaseNotes
 
 
@@ -1015,6 +1016,7 @@ class Component(Dependable):
         swhids: Optional[Iterable[Swhid]] = None,
         crypto_properties: Optional[CryptoProperties] = None,
         tags: Optional[Iterable[str]] = None,
+        patent_assertions: Optional[Iterable[PatentAssertion]] = None,
         # Deprecated in v1.6
         author: Optional[str] = None,
     ) -> None:
@@ -1047,6 +1049,7 @@ class Component(Dependable):
         self.model_card = model_card
         self.crypto_properties = crypto_properties
         self.tags = tags or []
+        self.patent_assertions = patent_assertions or []
         # spec-deprecated properties below
         self.author = author
         self.modified = modified
@@ -1389,7 +1392,28 @@ class Component(Dependable):
         self._copyright = copyright
 
     @property
+    @serializable.view(SchemaVersion1Dot7)
+    @serializable.xml_array(serializable.XmlArraySerializationType.NESTED, 'patentAssertion')
     @serializable.xml_sequence(14)
+    def patent_assertions(self) -> 'SortedSet[PatentAssertion]':
+        """
+        A list of assertions made regarding patents associated with this component.
+        Assertions distinguish between ownership, licensing, and other relevant interactions with patents.
+
+        .. note::
+            Introduced in CycloneDX v1.7
+
+        Returns:
+            Set of `PatentAssertion`
+        """
+        return self._patent_assertions
+
+    @patent_assertions.setter
+    def patent_assertions(self, patent_assertions: Iterable[PatentAssertion]) -> None:
+        self._patent_assertions = SortedSet(patent_assertions)
+
+    @property
+    @serializable.xml_sequence(15)
     def cpe(self) -> Optional[str]:
         """
         Specifies a well-formed CPE name that conforms to the CPE 2.2 or 2.3 specification.
@@ -1406,7 +1430,7 @@ class Component(Dependable):
 
     @property
     @serializable.type_mapping(PackageUrlSH)
-    @serializable.xml_sequence(15)
+    @serializable.xml_sequence(16)
     def purl(self) -> Optional[PackageURL]:
         """
         Specifies the package-url (PURL).
@@ -1428,7 +1452,7 @@ class Component(Dependable):
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
     @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, child_name='omniborId')
-    @serializable.xml_sequence(16)
+    @serializable.xml_sequence(17)
     def omnibor_ids(self) -> 'SortedSet[OmniborId]':
         """
         Specifies the OmniBOR Artifact ID. The OmniBOR, if specified, MUST be valid and conform to the specification
@@ -1449,7 +1473,7 @@ class Component(Dependable):
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
     @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, child_name='swhid')
-    @serializable.xml_sequence(17)
+    @serializable.xml_sequence(18)
     def swhids(self) -> 'SortedSet[Swhid]':
         """
         Specifies the Software Heritage persistent identifier (SWHID). The SWHID, if specified, MUST be valid and
@@ -1472,7 +1496,7 @@ class Component(Dependable):
     @serializable.view(SchemaVersion1Dot5)
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
-    @serializable.xml_sequence(18)
+    @serializable.xml_sequence(19)
     def swid(self) -> Optional[Swid]:
         """
         Specifies metadata and content for ISO-IEC 19770-2 Software Identification (SWID) Tags.
@@ -1488,7 +1512,7 @@ class Component(Dependable):
 
     @property
     @serializable.view(SchemaVersion1Dot0)  # todo: Deprecated in v1.3
-    @serializable.xml_sequence(19)
+    @serializable.xml_sequence(20)
     def modified(self) -> bool:
         return self._modified
 
@@ -1506,7 +1530,7 @@ class Component(Dependable):
     @serializable.view(SchemaVersion1Dot5)
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
-    @serializable.xml_sequence(20)
+    @serializable.xml_sequence(21)
     def pedigree(self) -> Optional[Pedigree]:
         """
         Component pedigree is a way to document complex supply chain scenarios where components are created,
@@ -1530,7 +1554,7 @@ class Component(Dependable):
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
     @serializable.xml_array(serializable.XmlArraySerializationType.NESTED, 'reference')
-    @serializable.xml_sequence(21)
+    @serializable.xml_sequence(22)
     def external_references(self) -> 'SortedSet[ExternalReference]':
         """
         Provides the ability to document external references related to the component or to the project the component
@@ -1552,7 +1576,7 @@ class Component(Dependable):
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
     @serializable.xml_array(serializable.XmlArraySerializationType.NESTED, 'property')
-    @serializable.xml_sequence(22)
+    @serializable.xml_sequence(23)
     def properties(self) -> 'SortedSet[Property]':
         """
         Provides the ability to document properties in a key/value store. This provides flexibility to include data not
@@ -1569,7 +1593,7 @@ class Component(Dependable):
 
     @property
     @serializable.xml_array(serializable.XmlArraySerializationType.NESTED, 'component')
-    @serializable.xml_sequence(23)
+    @serializable.xml_sequence(24)
     def components(self) -> "SortedSet['Component']":
         """
         A list of software and hardware components included in the parent component. This is not a dependency tree. It
@@ -1591,7 +1615,7 @@ class Component(Dependable):
     @serializable.view(SchemaVersion1Dot5)
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
-    @serializable.xml_sequence(24)
+    @serializable.xml_sequence(25)
     @serializable.type_mapping(_ComponentEvidenceSerializationHelper)
     def evidence(self) -> Optional[ComponentEvidence]:
         """
@@ -1611,7 +1635,7 @@ class Component(Dependable):
     @serializable.view(SchemaVersion1Dot5)
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
-    @serializable.xml_sequence(25)
+    @serializable.xml_sequence(26)
     def release_notes(self) -> Optional[ReleaseNotes]:
         """
         Specifies optional release notes.
@@ -1629,7 +1653,7 @@ class Component(Dependable):
     @serializable.view(SchemaVersion1Dot5)
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
-    @serializable.xml_sequence(26)
+    @serializable.xml_sequence(27)
     @serializable.json_name('modelCard')
     @serializable.xml_name('modelCard')
     def model_card(self) -> Optional[ModelCard]:
@@ -1648,7 +1672,7 @@ class Component(Dependable):
     # @property
     # ...
     # @serializable.view(SchemaVersion1Dot5)
-    # @serializable.xml_sequence(23)
+    # @serializable.xml_sequence(24)
     # def data(self) -> ...:
     #     ...  # TODO since CDX1.5
     #
@@ -1659,7 +1683,7 @@ class Component(Dependable):
     @property
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
-    @serializable.xml_sequence(30)
+    @serializable.xml_sequence(31)
     def crypto_properties(self) -> Optional[CryptoProperties]:
         """
         Cryptographic assets have properties that uniquely define them and that make them actionable for further
@@ -1681,7 +1705,7 @@ class Component(Dependable):
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
     @serializable.xml_array(serializable.XmlArraySerializationType.NESTED, 'tag')
-    @serializable.xml_sequence(31)
+    @serializable.xml_sequence(32)
     def tags(self) -> 'SortedSet[str]':
         """
         Textual strings that aid in discovery, search, and retrieval of the associated object.
@@ -1741,6 +1765,7 @@ class Component(Dependable):
             _ComparableTuple(self.components), self.evidence, self.release_notes, self.modified,
             _ComparableTuple(self.authors), _ComparableTuple(self.omnibor_ids), self.manufacturer,
             self.crypto_properties, _ComparableTuple(self.tags), self.model_card, self.is_external,
+            _ComparableTuple(self.patent_assertions),
         ))
 
     def __eq__(self, other: object) -> bool:
