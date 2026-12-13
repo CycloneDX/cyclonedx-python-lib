@@ -2,6 +2,29 @@
 
 <!-- version list -->
 
+## v11.14.0 (2026-11-30)
+
+### Bug Fixes
+
+- `OrganizationalEntity` equality, hash and sorting consider `address`
+  ([#1079](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1079),
+  [`d1a6276`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/d1a6276094f0d8cdbb2d8998c822d16b873b5346))
+
+- Handle empty CVSS score tuples
+  ([#1087](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1087),
+  [`a8813a0`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/a8813a0d406d96f587926424e58d140bd168eb5d))
+
+- **contrib**: Raise `FileNotFoundError` from `ComponentBuilder.make_for_file()` for a missing file
+  ([#1081](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1081),
+  [`3bc82a5`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/3bc82a5d2ba596a1b533dc13ea148c966557cf4e))
+
+### Features
+
+- Add correctly spelled `ExternalReferenceType.RFC_9116`
+  ([#1082](https://github.com/CycloneDX/cyclonedx-python-lib/pull/1082),
+  [`c4beb59`](https://github.com/CycloneDX/cyclonedx-python-lib/commit/c4beb59b91883a0829d3b6f6c32ea60d67c36336))
+
+
 ## v11.13.0 (2026-11-26)
 
 ### Documentation
