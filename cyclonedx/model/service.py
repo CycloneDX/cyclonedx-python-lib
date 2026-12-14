@@ -44,6 +44,7 @@ from .bom_ref import BomRef
 from .contact import OrganizationalEntity
 from .dependency import Dependable
 from .license import License, LicenseRepository, _LicenseRepositorySerializationHelper
+from .patent import PatentAssertion
 from .release_note import ReleaseNotes
 
 
@@ -73,6 +74,7 @@ class Service(Dependable):
         properties: Optional[Iterable[Property]] = None,
         services: Optional[Iterable['Service']] = None,
         release_notes: Optional[ReleaseNotes] = None,
+        patent_assertions: Optional[Iterable[PatentAssertion]] = None,
     ) -> None:
         self._bom_ref = _bom_ref_from_str(bom_ref)
         self.provider = provider
@@ -89,6 +91,7 @@ class Service(Dependable):
         self.services = services or []
         self.release_notes = release_notes
         self.properties = properties or []
+        self.patent_assertions = patent_assertions or []
 
     @property
     @serializable.json_name('bom-ref')
@@ -285,8 +288,29 @@ class Service(Dependable):
         self._licenses = LicenseRepository(licenses)
 
     @property
-    @serializable.xml_array(serializable.XmlArraySerializationType.NESTED, 'reference')
+    @serializable.view(SchemaVersion1Dot7)
+    @serializable.xml_array(serializable.XmlArraySerializationType.NESTED, 'patentAssertion')
     @serializable.xml_sequence(12)
+    def patent_assertions(self) -> 'SortedSet[PatentAssertion]':
+        """
+        A list of assertions made regarding patents associated with this service.
+        Assertions distinguish between ownership, licensing, and other relevant interactions with patents.
+
+        .. note::
+            Introduced in CycloneDX v1.7
+
+        Returns:
+            Set of `PatentAssertion`
+        """
+        return self._patent_assertions
+
+    @patent_assertions.setter
+    def patent_assertions(self, patent_assertions: Iterable[PatentAssertion]) -> None:
+        self._patent_assertions = SortedSet(patent_assertions)
+
+    @property
+    @serializable.xml_array(serializable.XmlArraySerializationType.NESTED, 'reference')
+    @serializable.xml_sequence(13)
     def external_references(self) -> 'SortedSet[ExternalReference]':
         """
         Provides the ability to document external references related to the Service.
@@ -307,7 +331,7 @@ class Service(Dependable):
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
     @serializable.xml_array(serializable.XmlArraySerializationType.NESTED, 'property')
-    @serializable.xml_sequence(13)
+    @serializable.xml_sequence(14)
     def properties(self) -> 'SortedSet[Property]':
         """
         Provides the ability to document properties in a key/value store. This provides flexibility to include data not
@@ -324,7 +348,7 @@ class Service(Dependable):
 
     @property
     @serializable.xml_array(serializable.XmlArraySerializationType.NESTED, 'service')
-    @serializable.xml_sequence(14)
+    @serializable.xml_sequence(15)
     def services(self) -> "SortedSet['Service']":
         """
         A list of services included or deployed behind the parent service.
@@ -347,7 +371,7 @@ class Service(Dependable):
     @serializable.view(SchemaVersion1Dot5)
     @serializable.view(SchemaVersion1Dot6)
     @serializable.view(SchemaVersion1Dot7)
-    @serializable.xml_sequence(15)
+    @serializable.xml_sequence(16)
     def release_notes(self) -> Optional[ReleaseNotes]:
         """
         Specifies optional release notes.
@@ -369,7 +393,7 @@ class Service(Dependable):
             self.authenticated, _ComparableTuple(self.data), _ComparableTuple(self.endpoints),
             _ComparableTuple(self.external_references), _ComparableTuple(self.licenses),
             _ComparableTuple(self.properties), self.release_notes, _ComparableTuple(self.services),
-            self.x_trust_boundary
+            self.x_trust_boundary, _ComparableTuple(self.patent_assertions),
         ))
 
     def __eq__(self, other: object) -> bool:
