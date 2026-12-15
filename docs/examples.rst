@@ -40,7 +40,7 @@ Complex Validation
 
 
 Record a VEX assessment for a component
---------------------------------------
+---------------------------------------
 
 A Vulnerability Exploitability eXchange (VEX) assessment describes how a
 vulnerability affects a particular product or build. In this example, the
