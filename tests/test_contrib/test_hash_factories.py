@@ -47,6 +47,12 @@ class TestHashTypeFactoryFromCompositeStr(TestCase):
             f'sha224:{_DIGEST}',  # not a supported algorithm
             f'sha3-224:{_DIGEST}',
             f'blake2b999:{_DIGEST}',
+            f'sha3X256:{_DIGEST}',  # malformed sha3 separator
+            f'sha3_256:{_DIGEST}',
+            f'blake3-512:{_DIGEST}',  # not exactly blake3
+            f'blake3_invalid:{_DIGEST}',
+            'sha256:',  # empty digest
+            f'sha256:{_DIGEST}:extra',  # more than one separator
             'md5',  # separator missing
             'sha256',
             '',

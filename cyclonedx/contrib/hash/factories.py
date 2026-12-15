@@ -96,7 +96,7 @@ class HashTypeFactory:
             An instance of `HashType`.
         """
         parts = composite_hash.split(':')
-        if len(parts) < 2:
+        if len(parts) != 2 or not parts[1]:
             raise UnknownHashTypeException(f'Unable to determine hash type from {composite_hash!r}')
 
         algorithm_prefix = parts[0].lower()
@@ -105,7 +105,7 @@ class HashTypeFactory:
                 alg=HashAlgorithm.MD5,
                 content=parts[1].lower()
             )
-        elif algorithm_prefix[0:4] == 'sha3':
+        elif algorithm_prefix.startswith('sha3-'):
             return HashType(
                 alg=self.__alg_by_name(f'SHA3_{algorithm_prefix[5:]}', composite_hash),
                 content=parts[1].lower()
@@ -131,7 +131,7 @@ class HashTypeFactory:
                 alg=self.__alg_by_name(f'BLAKE2B_{algorithm_prefix[6:]}', composite_hash),
                 content=parts[1].lower()
             )
-        elif algorithm_prefix[0:6] == 'blake3':
+        elif algorithm_prefix == 'blake3':
             return HashType(
                 alg=HashAlgorithm.BLAKE3,
                 content=parts[1].lower()
