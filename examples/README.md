@@ -4,6 +4,7 @@
 
 * [Build & Serialize](complex_serialize.py)
 * [Deserialize](complex_deserialize.py)
+* [Record a VEX assessment for a component](vex.py)
 
 ## Data models
 
