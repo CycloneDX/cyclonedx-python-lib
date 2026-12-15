@@ -37,3 +37,17 @@ Complex Validation
 .. literalinclude:: ../examples/complex_validation.py
   :language: python
   :linenos:
+
+
+Record a VEX assessment for a component
+--------------------------------------
+
+A Vulnerability Exploitability eXchange (VEX) assessment describes how a
+vulnerability affects a particular product or build. In this example, the
+component's ``bom-ref`` links the build to the vulnerability through
+``affects[].ref``. The ``analysis`` explains why the build is unaffected.
+Use ``in_triage`` while the investigation is still in progress.
+
+.. literalinclude:: ../examples/vex.py
+  :language: python
+  :linenos:
