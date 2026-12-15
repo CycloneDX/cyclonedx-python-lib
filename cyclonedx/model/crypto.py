@@ -1353,6 +1353,7 @@ class Ikev2TransformTypes:
         self.auth = auth or []
 
     @property
+    @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'encr')
     @serializable.xml_sequence(10)
     def encr(self) -> 'SortedSet[BomRef]':
         """
@@ -1368,6 +1369,7 @@ class Ikev2TransformTypes:
         self._encr = SortedSet(encr)
 
     @property
+    @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'prf')
     @serializable.xml_sequence(20)
     def prf(self) -> 'SortedSet[BomRef]':
         """
@@ -1383,6 +1385,7 @@ class Ikev2TransformTypes:
         self._prf = SortedSet(prf)
 
     @property
+    @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'integ')
     @serializable.xml_sequence(30)
     def integ(self) -> 'SortedSet[BomRef]':
         """
@@ -1398,6 +1401,7 @@ class Ikev2TransformTypes:
         self._integ = SortedSet(integ)
 
     @property
+    @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'ke')
     @serializable.xml_sequence(40)
     def ke(self) -> 'SortedSet[BomRef]':
         """
@@ -1428,6 +1432,7 @@ class Ikev2TransformTypes:
         self._esn = esn
 
     @property
+    @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'auth')
     @serializable.xml_sequence(60)
     def auth(self) -> 'SortedSet[BomRef]':
         """

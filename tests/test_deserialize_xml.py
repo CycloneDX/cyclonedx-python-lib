@@ -25,11 +25,12 @@ from ddt import ddt, named_data
 
 from cyclonedx.model.bom import Bom
 from cyclonedx.schema import OutputFormat, SchemaVersion
-from tests import OWN_DATA_DIRECTORY, DeepCompareMixin, SnapshotMixin, mksname
+from tests import OWN_DATA_DIRECTORY, SCHEMA_TESTDATA_DIRECTORY, DeepCompareMixin, SnapshotMixin, mksname
 from tests._data.models import (
     all_get_bom_funct_valid_immut,
     all_get_bom_funct_valid_reversible_migrate,
     all_get_bom_funct_with_incomplete_deps,
+    get_bom_v1_6_with_crypto_protocol_ikev2,
 )
 
 _LATEST_SCHEMA = SchemaVersion.V1_7
@@ -57,3 +58,29 @@ class TestDeserializeXml(TestCase, SnapshotMixin, DeepCompareMixin):
         with open(xml_file) as f:
             bom: Bom = Bom.from_xml(f)  # <<< is expected to not crash
         self.assertIsNotNone(bom)
+
+    def test_crypto_ikev2_transform_types_roundtrip_v1_6(self) -> None:
+        # the snapshots are written, and validated against the XML schema, by `TestOutputXml`;
+        # the 1.7 snapshot is read back by `test_prepared`
+        snapshot_name = mksname(get_bom_v1_6_with_crypto_protocol_ikev2, SchemaVersion.V1_6, OutputFormat.XML)
+        expected = get_bom_v1_6_with_crypto_protocol_ikev2()
+        with open(self.getSnapshotFile(snapshot_name)) as s:
+            bom = Bom.from_xml(s)
+        self.assertBomDeepEqual(expected, bom, fuzzy_deps=False)
+
+    @named_data(
+        ('1.6', SchemaVersion.V1_6, 'valid-cryptography-full-1.6.xml'),
+        ('1.7-deprecated', SchemaVersion.V1_7, 'valid-cryptography-full-deprecated-1.7.xml'),
+    )
+    def test_crypto_ikev2_transform_types_bom_refs(self, sv: SchemaVersion, file_name: str) -> None:
+        xml_file = join(SCHEMA_TESTDATA_DIRECTORY, sv.to_version(), file_name)
+        with open(xml_file) as f:
+            bom: Bom = Bom.from_xml(f)  # <<< is expected to not crash
+        component = next(c for c in bom.components if c.bom_ref.value == 'asset-2')
+        ikev2 = component.crypto_properties.protocol_properties.ikev2_transform_types
+        self.assertEqual(['bom-ref-to-encr'], [r.value for r in ikev2.encr])
+        self.assertEqual(['bom-ref-to-prf'], [r.value for r in ikev2.prf])
+        self.assertEqual(['bom-ref-to-integ'], [r.value for r in ikev2.integ])
+        self.assertEqual(['bom-ref-to-ke'], [r.value for r in ikev2.ke])
+        self.assertIs(True, ikev2.esn)
+        self.assertEqual(['bom-ref-to-auth'], [r.value for r in ikev2.auth])
