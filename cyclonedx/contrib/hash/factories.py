@@ -66,6 +66,14 @@ class HashTypeFactory:
             raise UnknownHashTypeException(f'Unable to determine hash alg for {hashlib_alg!r}')
         return HashType(alg=alg, content=content)
 
+    @staticmethod
+    def __alg_by_name(name: str, composite_hash: str) -> HashAlgorithm:
+        try:
+            alg: HashAlgorithm = getattr(HashAlgorithm, name)
+            return alg
+        except AttributeError:
+            raise UnknownHashTypeException(f'Unable to determine hash type from {composite_hash!r}') from None
+
     def from_composite_str(self, composite_hash: str) -> HashType:
         """
         Attempts to convert a string which includes both the Hash Algorithm and Hash Value and represent using our
@@ -88,6 +96,8 @@ class HashTypeFactory:
             An instance of `HashType`.
         """
         parts = composite_hash.split(':')
+        if len(parts) != 2 or not parts[1]:
+            raise UnknownHashTypeException(f'Unable to determine hash type from {composite_hash!r}')
 
         algorithm_prefix = parts[0].lower()
         if algorithm_prefix == 'md5':
@@ -95,9 +105,9 @@ class HashTypeFactory:
                 alg=HashAlgorithm.MD5,
                 content=parts[1].lower()
             )
-        elif algorithm_prefix[0:4] == 'sha3':
+        elif algorithm_prefix.startswith('sha3-'):
             return HashType(
-                alg=getattr(HashAlgorithm, f'SHA3_{algorithm_prefix[5:]}'),
+                alg=self.__alg_by_name(f'SHA3_{algorithm_prefix[5:]}', composite_hash),
                 content=parts[1].lower()
             )
         elif algorithm_prefix == 'sha1':
@@ -108,20 +118,20 @@ class HashTypeFactory:
         elif algorithm_prefix[0:3] == 'sha':
             # This is actually SHA2...
             return HashType(
-                alg=getattr(HashAlgorithm, f'SHA_{algorithm_prefix[3:]}'),
+                alg=self.__alg_by_name(f'SHA_{algorithm_prefix[3:]}', composite_hash),
                 content=parts[1].lower()
             )
         elif algorithm_prefix[0:7] == 'blake2b':
             return HashType(
-                alg=getattr(HashAlgorithm, f'BLAKE2B_{algorithm_prefix[7:]}'),
+                alg=self.__alg_by_name(f'BLAKE2B_{algorithm_prefix[7:]}', composite_hash),
                 content=parts[1].lower()
             )
         elif algorithm_prefix[0:6] == 'blake2':
             return HashType(
-                alg=getattr(HashAlgorithm, f'BLAKE2B_{algorithm_prefix[6:]}'),
+                alg=self.__alg_by_name(f'BLAKE2B_{algorithm_prefix[6:]}', composite_hash),
                 content=parts[1].lower()
             )
-        elif algorithm_prefix[0:6] == 'blake3':
+        elif algorithm_prefix == 'blake3':
             return HashType(
                 alg=HashAlgorithm.BLAKE3,
                 content=parts[1].lower()
