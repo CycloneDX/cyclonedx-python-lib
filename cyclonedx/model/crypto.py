@@ -1322,6 +1322,13 @@ class ProtocolPropertiesCipherSuite:
         return f'<ProtocolPropertiesCipherSuite name={self.name}>'
 
 
+def _with_ref_value(refs: Iterable[BomRef]) -> Iterable[BomRef]:
+    # CycloneDX 1.7 added a detailed form for the IKEv2 transform types (`name`, `keyLength`, ...),
+    # which is not modelled yet (#903). Such entries deserialize without a reference value;
+    # they are dropped here, so they do not end up as empty elements on output.
+    return (ref for ref in refs if ref is not None and ref.value is not None)
+
+
 @serializable.serializable_class(ignore_unknown_during_deserialization=True)
 class Ikev2TransformTypes:
     """
@@ -1366,7 +1373,7 @@ class Ikev2TransformTypes:
 
     @encr.setter
     def encr(self, encr: Iterable[BomRef]) -> None:
-        self._encr = SortedSet(encr)
+        self._encr = SortedSet(_with_ref_value(encr))
 
     @property
     @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'prf')
@@ -1382,7 +1389,7 @@ class Ikev2TransformTypes:
 
     @prf.setter
     def prf(self, prf: Iterable[BomRef]) -> None:
-        self._prf = SortedSet(prf)
+        self._prf = SortedSet(_with_ref_value(prf))
 
     @property
     @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'integ')
@@ -1398,7 +1405,7 @@ class Ikev2TransformTypes:
 
     @integ.setter
     def integ(self, integ: Iterable[BomRef]) -> None:
-        self._integ = SortedSet(integ)
+        self._integ = SortedSet(_with_ref_value(integ))
 
     @property
     @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'ke')
@@ -1414,7 +1421,7 @@ class Ikev2TransformTypes:
 
     @ke.setter
     def ke(self, ke: Iterable[BomRef]) -> None:
-        self._ke = SortedSet(ke)
+        self._ke = SortedSet(_with_ref_value(ke))
 
     @property
     @serializable.xml_sequence(50)
@@ -1445,7 +1452,7 @@ class Ikev2TransformTypes:
 
     @auth.setter
     def auth(self, auth: Iterable[BomRef]) -> None:
-        self._auth = SortedSet(auth)
+        self._auth = SortedSet(_with_ref_value(auth))
 
     def __comparable_tuple(self) -> _ComparableTuple:
         return _ComparableTuple((

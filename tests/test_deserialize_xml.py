@@ -20,11 +20,15 @@ from os.path import join
 from typing import Any
 from unittest import TestCase
 from unittest.mock import patch
+from warnings import warn
 
 from ddt import ddt, named_data
 
+from cyclonedx.exception import MissingOptionalDependencyException
 from cyclonedx.model.bom import Bom
+from cyclonedx.output import make_outputter
 from cyclonedx.schema import OutputFormat, SchemaVersion
+from cyclonedx.validation.xml import XmlValidator
 from tests import OWN_DATA_DIRECTORY, SCHEMA_TESTDATA_DIRECTORY, DeepCompareMixin, SnapshotMixin, mksname
 from tests._data.models import (
     all_get_bom_funct_valid_immut,
@@ -84,3 +88,26 @@ class TestDeserializeXml(TestCase, SnapshotMixin, DeepCompareMixin):
         self.assertEqual(['bom-ref-to-ke'], [r.value for r in ikev2.ke])
         self.assertIs(True, ikev2.esn)
         self.assertEqual(['bom-ref-to-auth'], [r.value for r in ikev2.auth])
+
+    @named_data(
+        ('to-1.6', SchemaVersion.V1_6),
+        ('to-1.7', SchemaVersion.V1_7),
+    )
+    def test_crypto_ikev2_transform_types_detailed_form_v1_7(self, out_sv: SchemaVersion) -> None:
+        # the detailed form that CycloneDX 1.7 added is not modelled yet (#903): its entries are dropped,
+        # and the BOM can still be written as schema-valid XML
+        xml_file = join(SCHEMA_TESTDATA_DIRECTORY, '1.7', 'valid-cryptography-full-1.7.xml')
+        with open(xml_file) as f:
+            bom: Bom = Bom.from_xml(f)
+        component = next(c for c in bom.components if c.bom_ref.value == 'asset-3')
+        ikev2 = component.crypto_properties.protocol_properties.ikev2_transform_types
+        for refs in (ikev2.encr, ikev2.prf, ikev2.integ, ikev2.ke, ikev2.auth):
+            self.assertEqual([], list(refs))
+        xml = make_outputter(bom, OutputFormat.XML, out_sv).output_as_string()
+        try:
+            errors = XmlValidator(out_sv).validate_str(xml)
+        except MissingOptionalDependencyException:
+            warn('!!! skipped schema validation',
+                 category=UserWarning, stacklevel=0)
+        else:
+            self.assertIsNone(errors)
