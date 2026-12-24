@@ -80,6 +80,7 @@ from cyclonedx.model.crypto import (
     CryptoPadding,
     CryptoPrimitive,
     CryptoProperties,
+    Ikev2TransformTypes,
     ProtocolProperties,
     ProtocolPropertiesCipherSuite,
     ProtocolPropertiesType,
@@ -282,6 +283,26 @@ def get_crypto_properties_protocol() -> CryptoProperties:
     )
 
 
+def get_crypto_properties_protocol_ikev2() -> CryptoProperties:
+    return CryptoProperties(
+        asset_type=CryptoAssetType.PROTOCOL,
+        protocol_properties=ProtocolProperties(
+            type=ProtocolPropertiesType.IKE,
+            version='2.0',
+            ikev2_transform_types=Ikev2TransformTypes(
+                encr=[BomRef('for-test-encr-2'), BomRef('for-test-encr-1')],
+                prf=[BomRef('for-test-prf')],
+                integ=[BomRef('for-test-integ')],
+                ke=[BomRef('for-test-ke')],
+                esn=True,
+                auth=[BomRef('for-test-auth')],
+            ),
+            crypto_refs=[BomRef('for-test-1')],
+        ),
+        oid='an-oid-here'
+    )
+
+
 def get_crypto_properties_related_material() -> CryptoProperties:
     return CryptoProperties(
         asset_type=CryptoAssetType.RELATED_CRYPTO_MATERIAL,
@@ -383,6 +404,17 @@ def get_component_crypto_asset_protocol_tls_v13(
     )
 
 
+def get_component_crypto_asset_protocol_ikev2(
+    bom_ref: Optional[str] = '701c2e19-04ba-4555-8bc8-2dd74b34d863'
+) -> Component:
+    return Component(
+        name='IKEv2', version='2.0', type=ComponentType.CRYPTOGRAPHIC_ASSET,
+        bom_ref=bom_ref,
+        crypto_properties=get_crypto_properties_protocol_ikev2(),
+        tags=['protocol', 'ike']
+    )
+
+
 def get_component_crypto_asset_related_material(
     bom_ref: Optional[str] = '332b3cee-078c-4789-ab15-887565b6fac5'
 ) -> Component:
@@ -410,6 +442,13 @@ def get_bom_v1_6_with_crypto_certificate() -> Bom:
 
 def get_bom_v1_6_with_crypto_protocol() -> Bom:
     c = get_component_crypto_asset_protocol_tls_v13()
+    b = _make_bom(components=[c])
+    b.register_dependency(c)
+    return b
+
+
+def get_bom_v1_6_with_crypto_protocol_ikev2() -> Bom:
+    c = get_component_crypto_asset_protocol_ikev2()
     b = _make_bom(components=[c])
     b.register_dependency(c)
     return b

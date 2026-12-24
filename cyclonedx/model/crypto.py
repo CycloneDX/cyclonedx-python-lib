@@ -26,9 +26,11 @@ This set of classes represents cryptoPropertiesType Complex Type in the CycloneD
 """
 
 from collections.abc import Iterable
+from copy import copy
 from datetime import datetime
 from enum import Enum
 from typing import Any, Optional
+from xml.etree.ElementTree import Element  # nosec B405
 
 import py_serializable as serializable
 from sortedcontainers import SortedSet
@@ -1353,6 +1355,7 @@ class Ikev2TransformTypes:
         self.auth = auth or []
 
     @property
+    @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'encr')
     @serializable.xml_sequence(10)
     def encr(self) -> 'SortedSet[BomRef]':
         """
@@ -1368,6 +1371,7 @@ class Ikev2TransformTypes:
         self._encr = SortedSet(encr)
 
     @property
+    @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'prf')
     @serializable.xml_sequence(20)
     def prf(self) -> 'SortedSet[BomRef]':
         """
@@ -1383,6 +1387,7 @@ class Ikev2TransformTypes:
         self._prf = SortedSet(prf)
 
     @property
+    @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'integ')
     @serializable.xml_sequence(30)
     def integ(self) -> 'SortedSet[BomRef]':
         """
@@ -1398,6 +1403,7 @@ class Ikev2TransformTypes:
         self._integ = SortedSet(integ)
 
     @property
+    @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'ke')
     @serializable.xml_sequence(40)
     def ke(self) -> 'SortedSet[BomRef]':
         """
@@ -1428,6 +1434,7 @@ class Ikev2TransformTypes:
         self._esn = esn
 
     @property
+    @serializable.xml_array(serializable.XmlArraySerializationType.FLAT, 'auth')
     @serializable.xml_sequence(60)
     def auth(self) -> 'SortedSet[BomRef]':
         """
@@ -1467,6 +1474,43 @@ class Ikev2TransformTypes:
 
     def __repr__(self) -> str:
         return f'<Ikev2TransformTypes esn={self.esn}>'
+
+
+class _Ikev2TransformTypesSerializationHelper(serializable.helpers.BaseHelper):
+    """  THIS CLASS IS NON-PUBLIC API  """
+
+    __REF_LISTS = frozenset({'encr', 'prf', 'integ', 'ke', 'auth'})
+
+    @classmethod
+    def json_normalize(cls, o: Ikev2TransformTypes, **__: Any) -> Ikev2TransformTypes:
+        return o
+
+    @classmethod
+    def json_denormalize(cls, o: dict[str, Any], **__: Any) -> Optional[Ikev2TransformTypes]:
+        return Ikev2TransformTypes.from_json(o)  # type:ignore[attr-defined,no-any-return]
+
+    @classmethod
+    def xml_normalize(cls, o: Ikev2TransformTypes, *,
+                      element_name: str,
+                      view: Optional[type[serializable.ViewType]],
+                      xmlns: Optional[str],
+                      **__: Any) -> Element:
+        return o.as_xml(  # type:ignore[attr-defined,no-any-return]
+            view_=view, as_string=False, element_name=element_name, xmlns=xmlns)
+
+    @classmethod
+    def xml_denormalize(cls, o: Element, *,
+                        default_ns: Optional[str],
+                        **__: Any) -> Ikev2TransformTypes:
+        # CycloneDX 1.7 added a detailed form for the entries of these lists (`name`, `keyLength`, ...),
+        # which is not modelled yet (#903). Such an entry has child elements instead of a reference.
+        # It is left out when reading, so it does not end up as an empty element on output.
+        elem = copy(o)
+        for child in o:
+            if len(child) > 0 and child.tag.rpartition('}')[2] in cls.__REF_LISTS:
+                elem.remove(child)
+        return Ikev2TransformTypes.from_xml(  # type:ignore[attr-defined,no-any-return]
+            elem, default_ns)
 
 
 @serializable.serializable_class(ignore_unknown_during_deserialization=True)
@@ -1545,6 +1589,7 @@ class ProtocolProperties:
         self._cipher_suites = SortedSet(cipher_suites)
 
     @property
+    @serializable.type_mapping(_Ikev2TransformTypesSerializationHelper)
     @serializable.xml_sequence(40)
     def ikev2_transform_types(self) -> Optional[Ikev2TransformTypes]:
         """
