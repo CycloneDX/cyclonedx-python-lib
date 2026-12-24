@@ -16,16 +16,26 @@
 # Copyright (c) OWASP Foundation. All Rights Reserved.
 
 from collections.abc import Callable
+from io import StringIO
 from os.path import join
 from typing import Any
 from unittest import TestCase
 from unittest.mock import patch
 from warnings import warn
+from xml.etree.ElementTree import fromstring  # nosec B405
 
 from ddt import ddt, named_data
 
 from cyclonedx.exception import MissingOptionalDependencyException
 from cyclonedx.model.bom import Bom
+from cyclonedx.model.component import Component, ComponentType
+from cyclonedx.model.crypto import (
+    CryptoAssetType,
+    CryptoProperties,
+    Ikev2TransformTypes,
+    ProtocolProperties,
+    ProtocolPropertiesType,
+)
 from cyclonedx.output import make_outputter
 from cyclonedx.schema import OutputFormat, SchemaVersion
 from cyclonedx.validation.xml import XmlValidator
@@ -94,7 +104,7 @@ class TestDeserializeXml(TestCase, SnapshotMixin, DeepCompareMixin):
         ('to-1.7', SchemaVersion.V1_7),
     )
     def test_crypto_ikev2_transform_types_detailed_form_v1_7(self, out_sv: SchemaVersion) -> None:
-        # the detailed form that CycloneDX 1.7 added is not modelled yet (#903): its entries are dropped,
+        # the detailed form that CycloneDX 1.7 added is not modelled yet (#903): its entries are left out,
         # and the BOM can still be written as schema-valid XML
         xml_file = join(SCHEMA_TESTDATA_DIRECTORY, '1.7', 'valid-cryptography-full-1.7.xml')
         with open(xml_file) as f:
@@ -111,3 +121,38 @@ class TestDeserializeXml(TestCase, SnapshotMixin, DeepCompareMixin):
                  category=UserWarning, stacklevel=0)
         else:
             self.assertIsNone(errors)
+
+    def test_crypto_ikev2_transform_types_mixed_forms_v1_7(self) -> None:
+        # in a list that mixes both forms, the references are kept
+        ns = 'http://cyclonedx.org/schema/bom/1.7'
+        protocol_properties = ProtocolProperties.from_xml(fromstring(  # nosec B314
+            f'<protocolProperties xmlns="{ns}"><type>ike</type><ikev2TransformTypes>'
+            '<encr>ref-1</encr><encr><name>AES-128-GCM</name><algorithm>ref-2</algorithm></encr>'
+            '</ikev2TransformTypes></protocolProperties>'), ns)
+        self.assertEqual(['ref-1'], [r.value for r in protocol_properties.ikev2_transform_types.encr])
+
+    @named_data(
+        ('to-1.6', SchemaVersion.V1_6),
+        ('to-1.7', SchemaVersion.V1_7),
+    )
+    def test_crypto_ikev2_transform_types_bom_ref_without_value(self, out_sv: SchemaVersion) -> None:
+        # a reference to a component that has no `bom-ref` value yet is kept, and written with the generated value
+        algo = Component(name='aes', type=ComponentType.CRYPTOGRAPHIC_ASSET)
+        self.assertIsNone(algo.bom_ref.value)
+        proto = Component(name='ike', type=ComponentType.CRYPTOGRAPHIC_ASSET, crypto_properties=CryptoProperties(
+            asset_type=CryptoAssetType.PROTOCOL, protocol_properties=ProtocolProperties(
+                type=ProtocolPropertiesType.IKE, ikev2_transform_types=Ikev2TransformTypes(encr=[algo.bom_ref]))))
+        xml = make_outputter(Bom(components=[algo, proto]), OutputFormat.XML, out_sv).output_as_string()
+        try:
+            errors = XmlValidator(out_sv).validate_str(xml)
+        except MissingOptionalDependencyException:
+            warn('!!! skipped schema validation',
+                 category=UserWarning, stacklevel=0)
+        else:
+            self.assertIsNone(errors)
+        bom: Bom = Bom.from_xml(StringIO(xml))
+        algo_read = next(c for c in bom.components if c.name == 'aes')
+        proto_read = next(c for c in bom.components if c.name == 'ike')
+        ikev2 = proto_read.crypto_properties.protocol_properties.ikev2_transform_types
+        self.assertIsNotNone(algo_read.bom_ref.value)
+        self.assertEqual([algo_read.bom_ref.value], [r.value for r in ikev2.encr])
