@@ -86,6 +86,33 @@ class TestOutputXml(TestCase, SnapshotMixin):
             return None  # expected
         raise error.exception
 
+    def test_commit_author_fields_in_schema_order(self) -> None:
+        from datetime import datetime, timezone
+
+        from cyclonedx.model import IdentifiableAction
+        from cyclonedx.model.component import Commit, Component, ComponentType, Pedigree
+
+        bom = Bom(components=[Component(
+            name='left-pad-fork', version='1.3.1', type=ComponentType.LIBRARY, bom_ref='left-pad-fork',
+            pedigree=Pedigree(commits=[Commit(
+                uid='7638417db6d59f3c431d3e1f261cc637155684cd',
+                author=IdentifiableAction(
+                    timestamp=datetime(2024, 5, 17, 9, 30, tzinfo=timezone.utc),
+                    name='Jane Doe',
+                    email='jane.doe@example.com'),
+                committer=IdentifiableAction(
+                    timestamp=datetime(2024, 5, 17, 10, 0, tzinfo=timezone.utc),
+                    name='John Doe',
+                    email='john.doe@example.com'))]))])
+        for sv in SchemaVersion:
+            if sv == SchemaVersion.V1_0:
+                continue
+            xml = BY_SCHEMA_VERSION[sv](bom).output_as_string()
+            self.assertIsNone(XmlValidator(sv).validate_str(xml), xml)
+            author = xml[xml.index('<author>'):xml.index('</author>')]
+            self.assertLess(author.index('<timestamp>'), author.index('<name>'))
+            self.assertLess(author.index('<name>'), author.index('<email>'))
+
     def test_bomref_not_duplicate(self) -> None:
         bom, nr_bomrefs = bom_all_same_bomref()
         output = BY_SCHEMA_VERSION[SchemaVersion.V1_4](bom).output_as_string()
