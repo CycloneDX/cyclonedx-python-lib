@@ -58,6 +58,28 @@ class TestModelCertificateProperties(TestCase):
         sorted_certs = sorted(cert_list)
         self.assertEqual(len(sorted_certs), 3)
 
+    def test_not_same_when_signature_algorithm_ref_differs(self) -> None:
+        a = CertificateProperties(subject_name='a', signature_algorithm_ref=BomRef('sha1'))
+        b = CertificateProperties(subject_name='a', signature_algorithm_ref=BomRef('sha256'))
+        self.assertNotEqual(a, b)
+        self.assertNotEqual(hash(a), hash(b))
+        self.assertEqual(2, len({a, b}))
+
+    def test_not_same_when_subject_public_key_ref_differs(self) -> None:
+        a = CertificateProperties(subject_name='a', subject_public_key_ref=BomRef('key-1'))
+        b = CertificateProperties(subject_name='a', subject_public_key_ref=BomRef('key-2'))
+        self.assertNotEqual(a, b)
+        self.assertNotEqual(hash(a), hash(b))
+        self.assertEqual(2, len({a, b}))
+
+    def test_same_when_refs_equal(self) -> None:
+        a = CertificateProperties(
+            subject_name='a', signature_algorithm_ref=BomRef('sha256'), subject_public_key_ref=BomRef('key-1'))
+        b = CertificateProperties(
+            subject_name='a', signature_algorithm_ref=BomRef('sha256'), subject_public_key_ref=BomRef('key-1'))
+        self.assertEqual(a, b)
+        self.assertEqual(hash(a), hash(b))
+
 
 class TestModelRelatedCryptoMaterialSecuredBy(TestCase):
 
