@@ -703,6 +703,48 @@ def get_bom_with_component_setuptools_with_vulnerability() -> Bom:
     return bom
 
 
+def get_bom_with_vulnerability_score_precision() -> Bom:
+    """Regression test for issue #1105: scores with more than one decimal place must round-trip."""
+    bom = _make_bom()
+    component = get_component_setuptools_simple()
+    bom.components.add(component)
+    bom.vulnerabilities.add(Vulnerability(
+        bom_ref='vuln-score-precision', id='CVE-2024-00000',
+        source=get_vulnerability_source_nvd(),
+        ratings=[
+            VulnerabilityRating(
+                source=get_vulnerability_source_nvd(),
+                score=Decimal('9.83'),
+                severity=VulnerabilitySeverity.CRITICAL,
+                method=VulnerabilityScoreSource.OTHER,
+            ),
+            VulnerabilityRating(
+                source=get_vulnerability_source_owasp(),
+                score=Decimal('2.751'),
+                severity=VulnerabilitySeverity.LOW,
+                method=VulnerabilityScoreSource.OTHER,
+            ),
+            VulnerabilityRating(
+                score=Decimal('0.96754356756388'),
+                method=VulnerabilityScoreSource.OTHER,
+            ),
+            VulnerabilityRating(
+                score=Decimal('75873485743.9858'),
+                method=VulnerabilityScoreSource.OTHER,
+            ),
+            VulnerabilityRating(
+                score=Decimal('3'),
+                method=VulnerabilityScoreSource.OTHER,
+            ),
+            VulnerabilityRating(
+                score=Decimal('758734857439858'),
+                method=VulnerabilityScoreSource.OTHER,
+            ),
+        ],
+    ))
+    return bom
+
+
 def get_bom_with_component_toml_1() -> Bom:
     return _make_bom(components=[get_component_toml_with_hashes_with_references()])
 
@@ -1851,6 +1893,7 @@ all_get_bom_funct_with_incomplete_deps = {
     get_bom_with_component_setuptools_with_cpe,
     get_bom_with_component_setuptools_with_release_notes,
     get_bom_with_component_setuptools_with_vulnerability,
+    get_bom_with_vulnerability_score_precision,
     get_bom_with_component_toml_1,
     get_bom_with_dependencies_hanging,
     get_bom_with_metadata_component_and_dependencies,
