@@ -723,6 +723,22 @@ def get_bom_with_vulnerability_score_precision() -> Bom:
                 severity=VulnerabilitySeverity.LOW,
                 method=VulnerabilityScoreSource.OTHER,
             ),
+            VulnerabilityRating(
+                score=Decimal('0.96754356756388'),
+                method=VulnerabilityScoreSource.OTHER,
+            ),
+            VulnerabilityRating(
+                score=Decimal('75873485743.9858'),
+                method=VulnerabilityScoreSource.OTHER,
+            ),
+            VulnerabilityRating(
+                score=Decimal('3'),
+                method=VulnerabilityScoreSource.OTHER,
+            ),
+            VulnerabilityRating(
+                score=Decimal('758734857439858'),
+                method=VulnerabilityScoreSource.OTHER,
+            ),
         ],
     ))
     return bom
