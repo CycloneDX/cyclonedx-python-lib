@@ -118,6 +118,16 @@
         <commits>
           <commit>
             <uid>a-random-uid</uid>
+            <author>
+              <timestamp>2023-08-15T01:23:45.678900+00:00</timestamp>
+              <name>Jane Doe</name>
+              <email>jane.doe@example.com</email>
+            </author>
+            <committer>
+              <timestamp>2023-08-15T01:23:45.678900+00:00</timestamp>
+              <name>John Doe</name>
+              <email>john.doe@example.com</email>
+            </committer>
             <message>A commit message</message>
           </commit>
         </commits>

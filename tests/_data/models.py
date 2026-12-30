@@ -37,6 +37,7 @@ from cyclonedx.model import (
     ExternalReference,
     ExternalReferenceType,
     HashType,
+    IdentifiableAction,
     Note,
     NoteText,
     Property,
@@ -1132,7 +1133,13 @@ def get_pedigree_1() -> Pedigree:
             get_component_toml_with_hashes_with_references(bom_ref='e7abdcca-5ba2-4f29-b2cf-b1e1ef788e66'),
             get_component_setuptools_simple(bom_ref='ded1d73e-1fca-4302-b520-f1bc53979958')
         ],
-        commits=[Commit(uid='a-random-uid', message='A commit message')],
+        commits=[Commit(
+            uid='a-random-uid', message='A commit message',
+            author=IdentifiableAction(
+                timestamp=MOCK_TIMESTAMP, name='Jane Doe', email='jane.doe@example.com'),
+            committer=IdentifiableAction(
+                timestamp=MOCK_TIMESTAMP, name='John Doe', email='john.doe@example.com')
+        )],
         patches=[Patch(type=PatchClassification.BACKPORT, diff=Diff(
             url=XsUri('https://acme.com/my-patch.diff'),
             text=AttachedText(encoding=Encoding.BASE_64, content_type='text/x-diff',

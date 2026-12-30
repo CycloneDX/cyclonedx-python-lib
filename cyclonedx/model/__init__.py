@@ -1157,6 +1157,7 @@ class IdentifiableAction:
         self.email = email
 
     @property
+    @serializable.xml_sequence(1)
     @serializable.type_mapping(serializable.helpers.XsdDateTime)
     def timestamp(self) -> Optional[datetime]:
         """
@@ -1172,6 +1173,7 @@ class IdentifiableAction:
         self._timestamp = timestamp
 
     @property
+    @serializable.xml_sequence(2)
     @serializable.xml_string(serializable.XmlStringSerializationType.NORMALIZED_STRING)
     def name(self) -> Optional[str]:
         """
@@ -1187,6 +1189,7 @@ class IdentifiableAction:
         self._name = name
 
     @property
+    @serializable.xml_sequence(3)
     @serializable.xml_string(serializable.XmlStringSerializationType.NORMALIZED_STRING)
     def email(self) -> Optional[str]:
         """
