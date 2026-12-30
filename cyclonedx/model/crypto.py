@@ -747,6 +747,7 @@ class CertificateProperties:
     def __comparable_tuple(self) -> _ComparableTuple:
         return _ComparableTuple((
             self.subject_name, self.issuer_name, self.not_valid_before, self.not_valid_after,
+            self.signature_algorithm_ref, self.subject_public_key_ref,
             self.certificate_format, self.certificate_extension
         ))
 
