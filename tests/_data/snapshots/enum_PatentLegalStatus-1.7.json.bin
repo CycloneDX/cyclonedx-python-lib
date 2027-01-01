@@ -1,0 +1,102 @@
+{
+  "definitions": {
+    "patents": [
+      {
+        "bom-ref": "dummy-PLS:PENDING",
+        "jurisdiction": "US",
+        "patentLegalStatus": "pending",
+        "patentNumber": "US0000000"
+      },
+      {
+        "bom-ref": "dummy-PLS:GRANTED",
+        "jurisdiction": "US",
+        "patentLegalStatus": "granted",
+        "patentNumber": "US0000001"
+      },
+      {
+        "bom-ref": "dummy-PLS:REVOKED",
+        "jurisdiction": "US",
+        "patentLegalStatus": "revoked",
+        "patentNumber": "US0000002"
+      },
+      {
+        "bom-ref": "dummy-PLS:EXPIRED",
+        "jurisdiction": "US",
+        "patentLegalStatus": "expired",
+        "patentNumber": "US0000003"
+      },
+      {
+        "bom-ref": "dummy-PLS:LAPSED",
+        "jurisdiction": "US",
+        "patentLegalStatus": "lapsed",
+        "patentNumber": "US0000004"
+      },
+      {
+        "bom-ref": "dummy-PLS:WITHDRAWN",
+        "jurisdiction": "US",
+        "patentLegalStatus": "withdrawn",
+        "patentNumber": "US0000005"
+      },
+      {
+        "bom-ref": "dummy-PLS:ABANDONED",
+        "jurisdiction": "US",
+        "patentLegalStatus": "abandoned",
+        "patentNumber": "US0000006"
+      },
+      {
+        "bom-ref": "dummy-PLS:SUSPENDED",
+        "jurisdiction": "US",
+        "patentLegalStatus": "suspended",
+        "patentNumber": "US0000007"
+      },
+      {
+        "bom-ref": "dummy-PLS:REINSTATED",
+        "jurisdiction": "US",
+        "patentLegalStatus": "reinstated",
+        "patentNumber": "US0000008"
+      },
+      {
+        "bom-ref": "dummy-PLS:OPPOSED",
+        "jurisdiction": "US",
+        "patentLegalStatus": "opposed",
+        "patentNumber": "US0000009"
+      },
+      {
+        "bom-ref": "dummy-PLS:TERMINATED",
+        "jurisdiction": "US",
+        "patentLegalStatus": "terminated",
+        "patentNumber": "US0000010"
+      },
+      {
+        "bom-ref": "dummy-PLS:INVALIDATED",
+        "jurisdiction": "US",
+        "patentLegalStatus": "invalidated",
+        "patentNumber": "US0000011"
+      },
+      {
+        "bom-ref": "dummy-PLS:IN_FORCE",
+        "jurisdiction": "US",
+        "patentLegalStatus": "in-force",
+        "patentNumber": "US0000012"
+      }
+    ]
+  },
+  "metadata": {
+    "timestamp": "2023-01-07T13:44:32.312678+00:00"
+  },
+  "properties": [
+    {
+      "name": "key1",
+      "value": "val1"
+    },
+    {
+      "name": "key2",
+      "value": "val2"
+    }
+  ],
+  "serialNumber": "urn:uuid:1441d33a-e0fc-45b5-af3b-61ee52a88bac",
+  "version": 1,
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7"
+}
