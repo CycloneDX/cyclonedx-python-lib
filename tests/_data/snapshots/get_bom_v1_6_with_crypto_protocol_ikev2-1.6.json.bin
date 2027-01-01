@@ -1,0 +1,67 @@
+{
+  "components": [
+    {
+      "bom-ref": "701c2e19-04ba-4555-8bc8-2dd74b34d863",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "oid": "an-oid-here",
+        "protocolProperties": {
+          "cryptoRefArray": [
+            "for-test-1"
+          ],
+          "ikev2TransformTypes": {
+            "auth": [
+              "for-test-auth"
+            ],
+            "encr": [
+              "for-test-encr-1",
+              "for-test-encr-2"
+            ],
+            "esn": true,
+            "integ": [
+              "for-test-integ"
+            ],
+            "ke": [
+              "for-test-ke"
+            ],
+            "prf": [
+              "for-test-prf"
+            ]
+          },
+          "type": "ike",
+          "version": "2.0"
+        }
+      },
+      "name": "IKEv2",
+      "tags": [
+        "ike",
+        "protocol"
+      ],
+      "type": "cryptographic-asset",
+      "version": "2.0"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "701c2e19-04ba-4555-8bc8-2dd74b34d863"
+    }
+  ],
+  "metadata": {
+    "timestamp": "2023-01-07T13:44:32.312678+00:00"
+  },
+  "properties": [
+    {
+      "name": "key1",
+      "value": "val1"
+    },
+    {
+      "name": "key2",
+      "value": "val2"
+    }
+  ],
+  "serialNumber": "urn:uuid:1441d33a-e0fc-45b5-af3b-61ee52a88bac",
+  "version": 1,
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6"
+}

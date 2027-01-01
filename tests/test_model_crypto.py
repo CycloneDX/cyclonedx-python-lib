@@ -121,6 +121,14 @@ class TestModelIkev2TransformTypes(TestCase):
         sorted_ikev2 = sorted(ikev2_list)
         self.assertEqual(len(sorted_ikev2), 3)
 
+    def test_ikev2_transform_types_keeps_bom_ref_without_value(self) -> None:
+        """A `BomRef` that has no value yet is kept: the value is generated when the BOM is written"""
+        bom_ref = BomRef()
+        ikev2 = Ikev2TransformTypes(encr=[bom_ref], prf=[bom_ref], integ=[bom_ref], ke=[bom_ref], auth=[bom_ref])
+        for refs in (ikev2.encr, ikev2.prf, ikev2.integ, ikev2.ke, ikev2.auth):
+            self.assertEqual(1, len(refs))
+            self.assertIs(bom_ref, refs[0])
+
 
 class TestModelProtocolProperties(TestCase):
 

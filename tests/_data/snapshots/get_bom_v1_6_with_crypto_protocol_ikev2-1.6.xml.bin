@@ -1,0 +1,41 @@
+<?xml version="1.0" ?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.6" serialNumber="urn:uuid:1441d33a-e0fc-45b5-af3b-61ee52a88bac" version="1">
+  <metadata>
+    <timestamp>2023-01-07T13:44:32.312678+00:00</timestamp>
+  </metadata>
+  <components>
+    <component type="cryptographic-asset" bom-ref="701c2e19-04ba-4555-8bc8-2dd74b34d863">
+      <name>IKEv2</name>
+      <version>2.0</version>
+      <cryptoProperties>
+        <assetType>protocol</assetType>
+        <protocolProperties>
+          <type>ike</type>
+          <version>2.0</version>
+          <ikev2TransformTypes>
+            <encr>for-test-encr-1</encr>
+            <encr>for-test-encr-2</encr>
+            <prf>for-test-prf</prf>
+            <integ>for-test-integ</integ>
+            <ke>for-test-ke</ke>
+            <esn>true</esn>
+            <auth>for-test-auth</auth>
+          </ikev2TransformTypes>
+          <cryptoRef>for-test-1</cryptoRef>
+        </protocolProperties>
+        <oid>an-oid-here</oid>
+      </cryptoProperties>
+      <tags>
+        <tag>ike</tag>
+        <tag>protocol</tag>
+      </tags>
+    </component>
+  </components>
+  <dependencies>
+    <dependency ref="701c2e19-04ba-4555-8bc8-2dd74b34d863"/>
+  </dependencies>
+  <properties>
+    <property name="key1">val1</property>
+    <property name="key2">val2</property>
+  </properties>
+</bom>
